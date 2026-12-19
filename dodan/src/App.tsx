@@ -223,7 +223,12 @@ const translations = {
     recordUnsupported: "Audio recording is not supported in this browser.",
     recordFailed: "Could not start recording. Please allow microphone access and try again.",
     soundDeleteFailed: "Could not delete this sound. Please try again.",
-    footer: 'Drive safely. Let Dodan do the shouting.',
+    rerouting: "You appear to have left the planned route. Updating it from your current GPS position...",
+    routingUnavailable: "The routing service is unavailable.",
+    searchUnavailable: "The destination search service is unavailable.",
+    rerouteUnavailable: "The rerouting service is unavailable.",
+    noAlternativeRoute: "No alternative route was found.",
+    footer: 'Drive safely. Let Dodan handle the alerts.',
     names: [
       'Dodan',
       'Hole',
@@ -318,6 +323,11 @@ const translations = {
     recordUnsupported: "L'enregistrement audio n'est pas pris en charge par ce navigateur.",
     recordFailed: "Impossible de démarrer l'enregistrement. Autorisez l'accès au microphone puis réessayez.",
     soundDeleteFailed: "Impossible de supprimer ce son. Veuillez réessayer.",
+    rerouting: "Vous semblez avoir quitté l'itinéraire prévu. Mise à jour depuis votre position GPS actuelle...",
+    routingUnavailable: "Le service de calcul d'itinéraire est indisponible.",
+    searchUnavailable: "Le service de recherche de destinations est indisponible.",
+    rerouteUnavailable: "Le service de recalcul d'itinéraire est indisponible.",
+    noAlternativeRoute: "Aucun autre itinéraire n'a été trouvé.",
     footer: 'Conduisez prudemment. Dodan se charge du reste.',
     names: [
       'Dodan',
@@ -413,6 +423,11 @@ const translations = {
     recordUnsupported: "هذا المتصفح لا يدعم تسجيل الصوت.",
     recordFailed: "تعذّر بدء التسجيل. اسمح باستخدام الميكروفون ثم حاول مجددًا.",
     soundDeleteFailed: "تعذّر حذف هذا الصوت. حاول مجددًا.",
+    rerouting: "يبدو أنك غادرت المسار المحدد. جارٍ تحديثه انطلاقًا من موقع GPS الحالي...",
+    routingUnavailable: "خدمة حساب المسارات غير متاحة حاليًا.",
+    searchUnavailable: "خدمة البحث عن الوجهات غير متاحة حاليًا.",
+    rerouteUnavailable: "خدمة إعادة حساب المسار غير متاحة حاليًا.",
+    noAlternativeRoute: "لم يتم العثور على مسار بديل.",
     footer: 'قد بأمان، ودع دودان يتولى التنبيهات.',
     names: ['دودان', 'حفرة', 'رادار', 'طريق مسدود', 'كرين', 'خطر'],
     sounds: {
@@ -903,7 +918,7 @@ function App() {
         `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(destinationText)}`,
         { headers: { Accept: 'application/json' } }
       );
-      if (!geocodeResponse.ok) throw new Error('The destination search service is unavailable.');
+      if (!geocodeResponse.ok) throw new Error(t.searchUnavailable);
       const places = (await geocodeResponse.json()) as { lat: string; lon: string; display_name: string }[];
       if (!places.length) throw new Error(t.destinationNotFound);
 
@@ -912,7 +927,7 @@ function App() {
       const routeResponse = await fetch(
         `https://router.project-osrm.org/route/v1/driving/${origin[0]},${origin[1]};${destination[0]},${destination[1]}?overview=full&geometries=geojson&steps=false`
       );
-      if (!routeResponse.ok) throw new Error('The routing service is unavailable.');
+      if (!routeResponse.ok) throw new Error(t.routingUnavailable);
       const routeData = await routeResponse.json();
       const route = routeData.routes?.[0];
       if (!route?.geometry?.coordinates?.length) throw new Error(t.routeUnavailable);
@@ -927,7 +942,7 @@ function App() {
       lastWarningLevelsRef.current = {};
       setRouteStatus(t.routeReady);
     } catch (error) {
-      setRouteStatus(error instanceof Error ? error.message : 'Could not calculate the route. Please try again.');
+      setRouteStatus(error instanceof Error ? error.message : t.routeFailed);
     } finally {
       setIsCalculatingRoute(false);
     }
@@ -950,7 +965,7 @@ function App() {
     if (distanceFromRoute > 90 && now - lastRerouteAtRef.current > 45000 && !rerouteInProgressRef.current) {
       rerouteInProgressRef.current = true;
       lastRerouteAtRef.current = now;
-      setRouteStatus('You appear to have left the planned route. Updating it from your current GPS position...');
+      setRouteStatus(t.rerouting);
       const destination = plannedRoute.destination;
       const updateRoute = async () => {
         try {
@@ -958,10 +973,10 @@ function App() {
           const response = await fetch(
             `https://router.project-osrm.org/route/v1/driving/${origin[0]},${origin[1]};${destination[0]},${destination[1]}?overview=full&geometries=geojson&steps=false`
           );
-          if (!response.ok) throw new Error('Rerouting service unavailable.');
+          if (!response.ok) throw new Error(t.rerouteUnavailable);
           const data = await response.json();
           const route = data.routes?.[0];
-          if (!route?.geometry?.coordinates?.length) throw new Error('No alternative route found.');
+          if (!route?.geometry?.coordinates?.length) throw new Error(t.noAlternativeRoute);
           setPlannedRoute((previous) => previous ? {
             ...previous,
             coordinates: route.geometry.coordinates as RoutePoint[],
@@ -1472,23 +1487,23 @@ function App() {
         </button>
 
         <button type="button" onClick={() => setSimulatedDistance(150)}>
-          150 metres
+          150 {t.metres}
         </button>
 
         <button type="button" onClick={() => setSimulatedDistance(100)}>
-          100 metres
+          100 {t.metres}
         </button>
 
         <button type="button" onClick={() => setSimulatedDistance(75)}>
-          75 metres
+          75 {t.metres}
         </button>
 
         <button type="button" onClick={() => setSimulatedDistance(50)}>
-          50 metres
+          50 {t.metres}
         </button>
 
         <button type="button" onClick={() => setSimulatedDistance(25)}>
-          25 metres
+          25 {t.metres}
         </button>
 
         {simulatedDistance !== null && (
