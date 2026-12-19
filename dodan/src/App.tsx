@@ -188,6 +188,20 @@ const translations = {
     tone: "Tone",
     soundSettings: "SOUND SETTINGS",
     reportComing: "Reporting will be added in Stage 4.",
+    reportTitle: "REPORT A ROAD HAZARD",
+    reportTypeLabel: "Hazard type",
+    reportLocation: "Hazard location",
+    useCurrentLocation: "Use my current location",
+    description: "Description (optional)",
+    descriptionPlaceholder: "Describe the hazard or add useful details...",
+    submitReport: "Save report on this device",
+    cancelReport: "Cancel",
+    savedReports: "SAVED LOCAL REPORTS",
+    noReports: "No reports saved on this device yet.",
+    reportSaved: "Report saved on this device. It is not shared with other users.",
+    reportLocationReady: "Current location added.",
+    reportLocationFailed: "Could not get your location. Check location permission or enter coordinates manually.",
+    invalidReportLocation: "Enter valid latitude and longitude before saving.",
     drivingComing: "Driving mode will be added in Stage 3.",
     previewSound: "Preview selected sound",
     language: "Language",
@@ -284,6 +298,20 @@ const translations = {
     tone: "Son",
     soundSettings: "RÉGLAGES SONORES",
     reportComing: "Le signalement sera ajouté à l'étape 4.",
+    reportTitle: "SIGNALER UN DANGER ROUTIER",
+    reportTypeLabel: "Type de danger",
+    reportLocation: "Emplacement du danger",
+    useCurrentLocation: "Utiliser ma position actuelle",
+    description: "Description (facultative)",
+    descriptionPlaceholder: "Décrivez le danger ou ajoutez des précisions utiles...",
+    submitReport: "Enregistrer sur cet appareil",
+    cancelReport: "Annuler",
+    savedReports: "SIGNALEMENTS LOCAUX ENREGISTRÉS",
+    noReports: "Aucun signalement enregistré sur cet appareil.",
+    reportSaved: "Signalement enregistré sur cet appareil. Il n'est pas partagé avec les autres utilisateurs.",
+    reportLocationReady: "Position actuelle ajoutée.",
+    reportLocationFailed: "Impossible d'obtenir votre position. Vérifiez l'autorisation ou saisissez les coordonnées manuellement.",
+    invalidReportLocation: "Saisissez une latitude et une longitude valides avant l'enregistrement.",
     drivingComing: "Le mode conduite sera ajouté à l'étape 3.",
     previewSound: "Écouter le son sélectionné",
     language: "Langue",
@@ -380,6 +408,20 @@ const translations = {
     tone: "نغمة",
     soundSettings: "إعدادات الأصوات",
     reportComing: "ستُضاف ميزة الإبلاغ في المرحلة الرابعة.",
+    reportTitle: "الإبلاغ عن خطر على الطريق",
+    reportTypeLabel: "نوع الخطر",
+    reportLocation: "موقع الخطر",
+    useCurrentLocation: "استخدم موقعي الحالي",
+    description: "الوصف (اختياري)",
+    descriptionPlaceholder: "صف الخطر أو أضف تفاصيل مفيدة...",
+    submitReport: "حفظ البلاغ على هذا الجهاز",
+    cancelReport: "إلغاء",
+    savedReports: "البلاغات المحفوظة محليًا",
+    noReports: "لا توجد بلاغات محفوظة على هذا الجهاز بعد.",
+    reportSaved: "تم حفظ البلاغ على هذا الجهاز. لن تتم مشاركته مع المستخدمين الآخرين.",
+    reportLocationReady: "تمت إضافة الموقع الحالي.",
+    reportLocationFailed: "تعذّر تحديد موقعك. تحقق من إذن الموقع أو أدخل الإحداثيات يدويًا.",
+    invalidReportLocation: "أدخل خط عرض وخط طول صالحين قبل الحفظ.",
     drivingComing: "سيُضاف وضع القيادة في المرحلة الثالثة.",
     previewSound: "معاينة الصوت المختار",
     language: "اللغة",
@@ -543,6 +585,15 @@ function calculateDistance(
 
 type RoutePoint = [number, number];
 
+type LocalHazardReport = {
+  id: string;
+  type: string;
+  latitude: number;
+  longitude: number;
+  description: string;
+  createdAt: string;
+};
+
 type PlannedRoute = {
   destinationName: string;
   destination: RoutePoint;
@@ -575,6 +626,24 @@ function distanceToRoute(latitude: number, longitude: number, route: RoutePoint[
 
 function App() {
   const [language, setLanguage] = useState<Language>('en');
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [reportType, setReportType] = useState('dodan');
+  const [reportLatitude, setReportLatitude] = useState('');
+  const [reportLongitude, setReportLongitude] = useState('');
+  const [reportDescription, setReportDescription] = useState('');
+  const [reportStatus, setReportStatus] = useState('');
+  const [localReports, setLocalReports] = useState<LocalHazardReport[]>(() => {
+    try {
+      const saved = localStorage.getItem('dodan-local-hazard-reports');
+      return saved ? JSON.parse(saved) as LocalHazardReport[] : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem('dodan-local-hazard-reports', JSON.stringify(localReports));
+  }, [localReports]);
 
   const [gpsPosition, setGpsPosition] = useState<GeolocationPosition | null>(
     null
@@ -1083,6 +1152,55 @@ function App() {
 
   const t = translations[language];
 
+  const captureReportLocation = () => {
+    if (!navigator.geolocation) {
+      setReportStatus(t.reportLocationFailed);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setReportLatitude(position.coords.latitude.toFixed(6));
+        setReportLongitude(position.coords.longitude.toFixed(6));
+        setReportStatus(t.reportLocationReady);
+      },
+      () => setReportStatus(t.reportLocationFailed),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  };
+
+  const saveLocalReport = () => {
+    const latitude = Number(reportLatitude);
+    const longitude = Number(reportLongitude);
+
+    if (
+      !reportLatitude.trim() ||
+      !reportLongitude.trim() ||
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      setReportStatus(t.invalidReportLocation);
+      return;
+    }
+
+    const newReport: LocalHazardReport = {
+      id: `local-${Date.now()}`,
+      type: reportType,
+      latitude,
+      longitude,
+      description: reportDescription.trim(),
+      createdAt: new Date().toISOString(),
+    };
+
+    setLocalReports((previous) => [newReport, ...previous]);
+    setReportDescription('');
+    setReportStatus(t.reportSaved);
+  };
+
   const previewSound = (sound: SoundId, volume: number): Promise<boolean> => {
     const customSound = Object.values(customSounds)
       .flat()
@@ -1522,10 +1640,61 @@ function App() {
       </section>
 
 
+      {isReportOpen && (
+        <section className="reporting-section">
+          <div className="reporting-heading">
+            <div>
+              <span className="eyebrow">DODAN / COMMUNITY</span>
+              <h2>{t.reportTitle}</h2>
+            </div>
+            <button type="button" className="report-close" onClick={() => setIsReportOpen(false)} aria-label={t.cancelReport}>×</button>
+          </div>
+
+          <label className="field-label" htmlFor="report-type">{t.reportTypeLabel}</label>
+          <select id="report-type" className="sound-select" value={reportType} onChange={(event) => setReportType(event.target.value)}>
+            {hazards.map((hazard, index) => (
+              <option key={hazard.id} value={hazard.id}>{t.names[index]}</option>
+            ))}
+          </select>
+
+          <label className="field-label" htmlFor="report-latitude">{t.reportLocation}</label>
+          <button type="button" className="location-button" onClick={captureReportLocation}>{t.useCurrentLocation}</button>
+          <div className="report-coordinates">
+            <input id="report-latitude" className="sound-select" type="number" step="any" value={reportLatitude} onChange={(event) => setReportLatitude(event.target.value)} placeholder={t.latitude} />
+            <input aria-label={t.longitude} className="sound-select" type="number" step="any" value={reportLongitude} onChange={(event) => setReportLongitude(event.target.value)} placeholder={t.longitude} />
+          </div>
+
+          <label className="field-label" htmlFor="report-description">{t.description}</label>
+          <textarea id="report-description" className="report-description" value={reportDescription} onChange={(event) => setReportDescription(event.target.value)} placeholder={t.descriptionPlaceholder} rows={3} />
+
+          {reportStatus && <p className="report-status" role="status">{reportStatus}</p>}
+          <div className="report-form-actions">
+            <button type="button" className="report-save-button" onClick={saveLocalReport}>{t.submitReport}</button>
+            <button type="button" className="report-cancel-button" onClick={() => { setIsReportOpen(false); setReportStatus(''); }}>{t.cancelReport}</button>
+          </div>
+
+          <div className="local-reports">
+            <h3>{t.savedReports} ({localReports.length})</h3>
+            {localReports.length === 0 ? (
+              <p>{t.noReports}</p>
+            ) : (
+              localReports.map((report) => (
+                <article className="local-report-card" key={report.id}>
+                  <strong>{t.names[hazards.findIndex((item) => item.id === report.type)] || report.type}</strong>
+                  <span>{report.latitude.toFixed(6)}, {report.longitude.toFixed(6)}</span>
+                  {report.description && <p>{report.description}</p>}
+                  <small>{new Date(report.createdAt).toLocaleString(language === 'ar' ? 'ar-TN' : language === 'fr' ? 'fr-TN' : 'en-GB')}</small>
+                </article>
+              ))
+            )}
+          </div>
+        </section>
+      )}
+
       <section className="actions">
         <button
           className="report-button"
-          onClick={() => alert(t.reportComing)}
+          onClick={() => { setIsReportOpen(true); setReportStatus(''); }}
         >
           <span>＋</span> {t.report}
         </button>
