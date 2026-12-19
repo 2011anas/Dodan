@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import {
   restoreSession,
   signIn,
+  signInWithOAuth,
   signOut,
   signUp,
   type AuthSession,
@@ -28,6 +29,9 @@ const labels = {
     signupSuccess: 'Account created and signed in.',
     required: 'Please complete all fields.',
     passwordHint: 'At least 8 characters',
+    continueGoogle: 'Continue with Google',
+    continueApple: 'Continue with Apple',
+    or: 'or',
   },
   fr: {
     account: 'COMPTE',
@@ -46,6 +50,9 @@ const labels = {
     signupSuccess: 'Compte créé et connecté.',
     required: 'Veuillez remplir tous les champs.',
     passwordHint: 'Au moins 8 caractères',
+    continueGoogle: 'Continuer avec Google',
+    continueApple: 'Continuer avec Apple',
+    or: 'ou',
   },
   ar: {
     account: 'الحساب',
@@ -64,6 +71,9 @@ const labels = {
     signupSuccess: 'تم إنشاء الحساب وتسجيل الدخول.',
     required: 'يرجى إكمال جميع الحقول.',
     passwordHint: '8 أحرف على الأقل',
+    continueGoogle: 'المتابعة باستخدام Google',
+    continueApple: 'المتابعة باستخدام Apple',
+    or: 'أو',
   },
 };
 
@@ -171,6 +181,17 @@ export default function AuthPanel({ language }: { language: Language }) {
                 {t.signUp}
               </button>
             </div>
+            <div className="auth-social">
+              <button type="button" className="auth-social-button" onClick={() => signInWithOAuth('google')} disabled={loading}>
+                <span className="google-mark" aria-hidden="true">G</span>
+                {t.continueGoogle}
+              </button>
+              <button type="button" className="auth-social-button" onClick={() => signInWithOAuth('apple')} disabled={loading}>
+                <span className="apple-mark" aria-hidden="true">●</span>
+                {t.continueApple}
+              </button>
+            </div>
+            <div className="auth-divider"><span>{t.or}</span></div>
             <form className="auth-form" onSubmit={handleSubmit}>
               {mode === 'signup' && (
                 <label>
