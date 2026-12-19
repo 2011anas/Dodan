@@ -332,9 +332,19 @@ function App() {
   const lastRerouteAtRef = useRef(0);
 
   const routeHazards = plannedRoute
-    ? roadHazards.filter((hazard) =>
-        distanceToRoute(hazard.latitude, hazard.longitude, plannedRoute.coordinates) <= 45
-      )
+    ? roadHazards.filter((hazard) => {
+        const isAlongPlannedRoute =
+          distanceToRoute(hazard.latitude, hazard.longitude, plannedRoute.coordinates) <= 45;
+        const isNearLivePosition = gpsPosition
+          ? calculateDistance(
+              gpsPosition.coords.latitude,
+              gpsPosition.coords.longitude,
+              hazard.latitude,
+              hazard.longitude
+            ) <= 250
+          : false;
+        return isAlongPlannedRoute || isNearLivePosition;
+      })
     : roadHazards;
 
   const activeDistances = routeHazards.map((hazard) => ({
