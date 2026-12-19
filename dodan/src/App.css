@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
 
 :root {
   font-family: 'DM Sans', sans-serif;
@@ -382,6 +382,12 @@ footer {
   background: #fff0e9;
 }
 
+/* Arabic typography */
+.app[dir='rtl'],
+.app[dir='rtl'] * {
+  font-family: 'Alexandria', sans-serif;
+}
+
 /* Arabic hero layout */
 .app[dir='rtl'] .hero {
   text-align: right;
@@ -402,7 +408,7 @@ footer {
   display: block;
   direction: rtl;
   text-align: right;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Alexandria', sans-serif;
   font-size: clamp(30px, 4vw, 46px);
   line-height: 1.5;
   letter-spacing: 0;
