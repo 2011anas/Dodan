@@ -176,15 +176,10 @@ const translations = {
     clearRoute: "Clear route",
     useDestinationAsTestHazard: "Use destination as test hazard",
     routeNote: "Route services: OpenStreetMap search and OSRM routing. Public demo services have usage limits. Dodan does not read Google Maps' live route; it independently calculates and monitors its own route.",
-    simulatorTitle: "WARNING TEST SIMULATOR",
-    simulatorDescription: "Enable sound once before testing. Browsers may block automatic audio until you interact with the page.",
     enableSounds: "Enable automatic warning sounds",
     soundsEnabled: "Warning sounds enabled",
     soundsEnabledText: "Automatic warning sounds are enabled. Warnings use each hazard's selected sound.",
     soundsDisabledText: "Automatic warning sounds are currently disabled.",
-    chooseDistance: "Choose a simulated distance:",
-    realDistance: "Use real GPS distance",
-    simulatedDistance: "Simulated distance:",
     metres: "metres",
     upload: "Upload",
     record: "Record a sound",
@@ -277,15 +272,10 @@ const translations = {
     clearRoute: "Effacer l'itinéraire",
     useDestinationAsTestHazard: "Utiliser la destination comme danger de test",
     routeNote: "Services d'itinéraire : recherche OpenStreetMap et calcul OSRM. Les services publics de démonstration ont des limites d'utilisation. Dodan ne lit pas l'itinéraire en direct de Google Maps ; il calcule et suit son propre itinéraire.",
-    simulatorTitle: "SIMULATEUR D'ALERTES",
-    simulatorDescription: "Activez le son une fois avant le test. Le navigateur peut bloquer la lecture automatique jusqu'à votre première interaction avec la page.",
     enableSounds: "Activer les alertes sonores automatiques",
     soundsEnabled: "Alertes sonores activées",
     soundsEnabledText: "Les alertes sonores automatiques sont activées. Chaque danger utilise le son sélectionné.",
     soundsDisabledText: "Les alertes sonores automatiques sont actuellement désactivées.",
-    chooseDistance: "Choisissez une distance simulée :",
-    realDistance: "Utiliser la distance GPS réelle",
-    simulatedDistance: "Distance simulée :",
     metres: "mètres",
     upload: "Importer",
     record: "Enregistrer un son",
@@ -378,15 +368,10 @@ const translations = {
     clearRoute: "إلغاء المسار",
     useDestinationAsTestHazard: "استخدم الوجهة كخطر تجريبي",
     routeNote: "خدمات المسار: البحث عبر OpenStreetMap وحساب المسار عبر OSRM. للخدمات التجريبية العامة حدود في الاستخدام. لا يقرأ دودان المسار المباشر من خرائط Google، بل يحسب مساره ويتابعه بشكل مستقل.",
-    simulatorTitle: "محاكي اختبار التنبيهات",
-    simulatorDescription: "فعّل الصوت مرة واحدة قبل الاختبار. قد يمنع المتصفح التشغيل التلقائي للصوت حتى تتفاعل مع الصفحة.",
     enableSounds: "تفعيل التنبيهات الصوتية التلقائية",
     soundsEnabled: "التنبيهات الصوتية مفعّلة",
     soundsEnabledText: "التنبيهات الصوتية التلقائية مفعّلة. يستخدم كل خطر الصوت الذي اخترته له.",
     soundsDisabledText: "التنبيهات الصوتية التلقائية معطّلة حاليًا.",
-    chooseDistance: "اختر مسافة تجريبية:",
-    realDistance: "استخدم مسافة GPS الحقيقية",
-    simulatedDistance: "المسافة التجريبية:",
     metres: "متر",
     upload: "تحميل",
     record: "تسجيل صوت",
@@ -603,10 +588,6 @@ function App() {
     Record<string, number>
   >({});
 
-  const [simulatedDistance, setSimulatedDistance] = useState<number | null>(
-    null
-  );
-
   const [warningAudioUnlocked, setWarningAudioUnlocked] = useState(false);
 
   const lastWarningLevelsRef = useRef<Record<string, number>>({});
@@ -640,10 +621,7 @@ function App() {
 
   const activeDistances = routeHazards.map((hazard) => ({
     hazard,
-    distance:
-      simulatedDistance !== null
-        ? simulatedDistance
-        : hazardDistances[hazard.id] ?? null,
+    distance: hazardDistances[hazard.id] ?? null,
   }));
 
   const nearestDistance = activeDistances.reduce<number | null>(
@@ -1023,7 +1001,6 @@ function App() {
       latitude: plannedRoute.destination[1],
       longitude: plannedRoute.destination[0],
     });
-    setSimulatedDistance(null);
     lastWarningLevelsRef.current = {};
     pendingWarningLevelsRef.current = {};
   };
@@ -1193,15 +1170,10 @@ function App() {
   }, [gpsPosition, destinationTestHazard]);
 
   // Automatic GPS warnings require a reasonably accurate location fix.
-  // The simulator remains available without GPS for controlled testing.
   useEffect(() => {
     if (!warningAudioUnlocked) return;
 
-    if (
-      simulatedDistance === null &&
-      (!gpsPosition ||
-        gpsPosition.coords.accuracy > maximumGpsAccuracy)
-    ) {
+    if (!gpsPosition || gpsPosition.coords.accuracy > maximumGpsAccuracy) {
       return;
     }
 
@@ -1224,7 +1196,6 @@ function App() {
     }
   }, [
     activeDistance,
-    simulatedDistance,
     hazardDistances,
     sounds,
     volumes,
@@ -1240,7 +1211,7 @@ function App() {
         lastWarningLevelsRef.current[item.hazard.id] = 0;
       }
     }
-  }, [activeDistance, simulatedDistance, hazardDistances]);
+  }, [activeDistance, hazardDistances]);
 
   return (
     <main className="app" dir={language === 'ar' ? 'rtl' : 'ltr'}>
@@ -1550,60 +1521,6 @@ function App() {
         <p className="maps-note">{t.routeNote}</p>
       </section>
 
-      <section className="gps-section">
-        <h2>{t.simulatorTitle}</h2>
-
-        <p>
-          {t.simulatorDescription}
-        </p>
-
-        <button
-          type="button"
-          onClick={() => {
-            previewSound(sounds.dodan, volumes.dodan);
-            setWarningAudioUnlocked(true);
-            lastWarningLevelsRef.current = {};
-          }}
-        >
-          {warningAudioUnlocked ? t.soundsEnabled : t.enableSounds}
-        </button>
-
-        <p>
-          {warningAudioUnlocked
-            ? t.soundsEnabledText
-            : t.soundsDisabledText}
-        </p>
-
-        <p>{t.chooseDistance}</p>
-
-        <button type="button" onClick={() => setSimulatedDistance(null)}>
-          {t.realDistance}
-        </button>
-
-        <button type="button" onClick={() => setSimulatedDistance(150)}>
-          150 {t.metres}
-        </button>
-
-        <button type="button" onClick={() => setSimulatedDistance(100)}>
-          100 {t.metres}
-        </button>
-
-        <button type="button" onClick={() => setSimulatedDistance(75)}>
-          75 {t.metres}
-        </button>
-
-        <button type="button" onClick={() => setSimulatedDistance(50)}>
-          50 {t.metres}
-        </button>
-
-        <button type="button" onClick={() => setSimulatedDistance(25)}>
-          25 {t.metres}
-        </button>
-
-        {simulatedDistance !== null && (
-          <p>{t.simulatedDistance} {simulatedDistance} {t.metres}</p>
-        )}
-      </section>
 
       <section className="actions">
         <button
