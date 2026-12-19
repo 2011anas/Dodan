@@ -768,3 +768,21 @@ footer {
   .reporting-section { padding: 17px; }
   .report-coordinates { grid-template-columns: 1fr; }
 }
+
+
+.local-report-delete {
+  align-self: flex-start;
+  margin-top: 5px;
+  border: 1px solid #e2caca;
+  border-radius: 7px;
+  padding: 6px 10px;
+  background: #fff7f6;
+  color: #9b3832;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.local-report-delete:hover {
+  background: #fbe9e7;
+}
