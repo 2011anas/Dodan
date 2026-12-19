@@ -146,7 +146,7 @@ const translations = {
     volume: 'Volume',
     sound: 'Notification sound',
     report: 'REPORT A DANGER',
-    start: 'START DRIVING',
+    start: 'START MONITORING',
     heroTag: "TUNISIAN ROAD SAFETY COMPANION",
     eyebrow: "01 / PERSONALIZE",
     gpsTitle: "GPS LOCATION",
@@ -246,7 +246,7 @@ const translations = {
     volume: 'Volume',
     sound: 'Son de notification',
     report: 'SIGNALER UN DANGER',
-    start: 'COMMENCER',
+    start: 'DÉMARRER LE SUIVI',
     heroTag: "VOTRE COMPAGNON DE SÉCURITÉ ROUTIÈRE",
     eyebrow: "01 / PERSONNALISATION",
     gpsTitle: "POSITION GPS",
@@ -346,7 +346,7 @@ const translations = {
     volume: 'مستوى الصوت',
     sound: 'صوت التنبيه',
     report: 'الإبلاغ عن خطر',
-    start: 'ابدأ القيادة',
+    start: 'ابدأ المتابعة',
     heroTag: "رفيقك للسلامة على الطرقات في تونس",
     eyebrow: "01 / التخصيص",
     gpsTitle: "الموقع عبر GPS",
@@ -1580,7 +1580,12 @@ function App() {
 
         <button
           className="start-button"
-          onClick={() => alert(t.drivingComing)}
+          onClick={() => {
+            if (!isGpsTracking) startGpsTracking();
+            previewSound(sounds.dodan, volumes.dodan);
+            setWarningAudioUnlocked(true);
+            lastWarningLevelsRef.current = {};
+          }}
         >
           <span>▶</span> {t.start}
         </button>
