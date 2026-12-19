@@ -278,6 +278,7 @@ function App() {
 
   const firstWarningDistance = 100;
   const secondWarningDistance = 50;
+  const maximumGpsAccuracy = 30;
 
   const [hazardDistances, setHazardDistances] = useState<
     Record<string, number>
@@ -722,9 +723,18 @@ function App() {
     setHazardDistances(distances);
   }, [gpsPosition]);
 
-  // Automatic warnings start only after the user enables audio with a button.
+  // Automatic GPS warnings require a reasonably accurate location fix.
+  // The simulator remains available without GPS for controlled testing.
   useEffect(() => {
     if (!warningAudioUnlocked) return;
+
+    if (
+      simulatedDistance === null &&
+      (!gpsPosition ||
+        gpsPosition.coords.accuracy > maximumGpsAccuracy)
+    ) {
+      return;
+    }
 
     const candidates = activeDistances
       .filter(
@@ -751,6 +761,7 @@ function App() {
     volumes,
     customSounds,
     warningAudioUnlocked,
+    gpsPosition,
   ]);
 
   // Reset each hazard's warning levels after moving beyond 120 metres.
@@ -1030,6 +1041,15 @@ function App() {
         )}
 
         {isGpsTracking && !gpsPosition && <p>Waiting for your location...</p>}
+
+        {isGpsTracking &&
+          gpsPosition &&
+          gpsPosition.coords.accuracy > maximumGpsAccuracy && (
+            <p className="gps-error">
+              GPS accuracy is currently too low for reliable warnings. Waiting
+              until accuracy is within {maximumGpsAccuracy} metres.
+            </p>
+          )}
 
         {gpsError && <p className="gps-error">{gpsError}</p>}
 
