@@ -119,7 +119,7 @@ const roadHazards: RoadHazard[] = [
   {
     id: 'test-dodan',
     type: 'dodan',
-    latitude: 34.8127889,
+    latitude: 34.8125194,
     longitude: 10.7931833,
   },
 ];
