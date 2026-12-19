@@ -171,7 +171,7 @@ const translations = {
     routeDistance: "Route distance:",
     estimatedTime: "Estimated time:",
     hazardsFound: "Hazards found along route:",
-    testData: "(currently temporary test data only)",
+    testData: "(saved on this device + temporary test data)",
     openMaps: "Open destination in Google Maps",
     clearRoute: "Clear route",
     useDestinationAsTestHazard: "Use destination as test hazard",
@@ -282,7 +282,7 @@ const translations = {
     routeDistance: "Distance de l'itinéraire :",
     estimatedTime: "Durée estimée :",
     hazardsFound: "Dangers détectés sur l'itinéraire :",
-    testData: "(données de test temporaires uniquement)",
+    testData: "(signalements enregistrés sur cet appareil + données de test)",
     openMaps: "Ouvrir la destination dans Google Maps",
     clearRoute: "Effacer l'itinéraire",
     useDestinationAsTestHazard: "Utiliser la destination comme danger de test",
@@ -393,7 +393,7 @@ const translations = {
     routeDistance: "مسافة المسار:",
     estimatedTime: "المدة المقدّرة:",
     hazardsFound: "الأخطار الموجودة على المسار:",
-    testData: "(بيانات تجريبية مؤقتة فقط)",
+    testData: "(البلاغات المحفوظة على هذا الجهاز + بيانات تجريبية)",
     openMaps: "افتح الوجهة في خرائط Google",
     clearRoute: "إلغاء المسار",
     useDestinationAsTestHazard: "استخدم الوجهة كخطر تجريبي",
@@ -673,10 +673,19 @@ function App() {
   const rerouteInProgressRef = useRef(false);
   const lastRerouteAtRef = useRef(0);
 
+  const reportedHazards: RoadHazard[] = localReports.map((report) => ({
+    id: report.id,
+    type: report.type,
+    latitude: report.latitude,
+    longitude: report.longitude,
+  }));
+
+  const allKnownHazards = [...roadHazards, ...reportedHazards];
+
   const routeHazards = destinationTestHazard
     ? [destinationTestHazard]
     : plannedRoute
-    ? roadHazards.filter((hazard) => {
+    ? allKnownHazards.filter((hazard) => {
         const isAlongPlannedRoute =
           distanceToRoute(hazard.latitude, hazard.longitude, plannedRoute.coordinates) <= 45;
         const isNearLivePosition = gpsPosition
@@ -689,7 +698,7 @@ function App() {
           : false;
         return isAlongPlannedRoute || isNearLivePosition;
       })
-    : roadHazards;
+    : allKnownHazards;
 
   const activeDistances = routeHazards.map((hazard) => ({
     hazard,
@@ -1282,7 +1291,16 @@ function App() {
 
     const distances: Record<string, number> = {};
 
-    for (const hazard of (destinationTestHazard ? [destinationTestHazard] : roadHazards)) {
+    const hazardsToMeasure = destinationTestHazard
+      ? [destinationTestHazard]
+      : [...roadHazards, ...localReports.map((report) => ({
+          id: report.id,
+          type: report.type,
+          latitude: report.latitude,
+          longitude: report.longitude,
+        }))];
+
+    for (const hazard of hazardsToMeasure) {
       distances[hazard.id] = calculateDistance(
         gpsPosition.coords.latitude,
         gpsPosition.coords.longitude,
@@ -1292,7 +1310,7 @@ function App() {
     }
 
     setHazardDistances(distances);
-  }, [gpsPosition, destinationTestHazard]);
+  }, [gpsPosition, destinationTestHazard, localReports]);
 
   // Automatic GPS warnings require a reasonably accurate location fix.
   useEffect(() => {
