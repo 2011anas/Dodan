@@ -106,12 +106,13 @@ input {
   font-size: 14px;
 }
 
-.donkey-decoration {
+.road-decoration {
   position: absolute;
   right: 65px;
   top: 45px;
   font-size: 112px;
   transform: rotate(-9deg);
+  opacity: 0.85;
 }
 
 .section-heading {
@@ -292,7 +293,7 @@ footer {
     font-size: 37px;
   }
 
-  .donkey-decoration {
+   .road-decoration {
     right: 12px;
     top: 105px;
     font-size: 65px;
@@ -364,7 +365,7 @@ footer {
   text-align: right;
 }
 
-.app[dir='rtl'] .donkey-decoration {
+.app[dir='rtl'] .road-decoration {
   right: auto;
   left: 65px;
 }
@@ -393,7 +394,7 @@ footer {
 }
 
 @media (max-width: 700px) {
-  .app[dir='rtl'] .donkey-decoration {
+   .app[dir='rtl'] .road-decoration {
     left: 12px;
     right: auto;
     top: 105px;
