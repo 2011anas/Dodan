@@ -1112,8 +1112,16 @@ function App() {
           150 metres
         </button>
 
+        <button type="button" onClick={() => setSimulatedDistance(100)}>
+          100 metres
+        </button>
+
         <button type="button" onClick={() => setSimulatedDistance(75)}>
           75 metres
+        </button>
+
+        <button type="button" onClick={() => setSimulatedDistance(50)}>
+          50 metres
         </button>
 
         <button type="button" onClick={() => setSimulatedDistance(25)}>
