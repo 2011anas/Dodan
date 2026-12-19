@@ -147,12 +147,58 @@ const soundFiles = [
 
 const translations = {
   en: {
-    subtitle: 'Your road. Your rules. Your donkey.',
+    subtitle: 'Your road. Your rules. Your safety.',
     settings: 'SOUND SETTINGS',
     volume: 'Volume',
     sound: 'Notification sound',
     report: 'REPORT A DANGER',
     start: 'START DRIVING',
+    heroTag: "TUNISIAN ROAD SAFETY COMPANION",
+    eyebrow: "01 / PERSONALIZE",
+    gpsTitle: "GPS LOCATION",
+    gpsDescription: "This checks your device's live location. The hazard coordinates below are still test data, not verified road reports.",
+    stopGps: "Stop GPS tracking",
+    startGps: "Start GPS tracking",
+    latitude: "Latitude",
+    longitude: "Longitude",
+    accuracy: "GPS accuracy",
+    waiting: "Waiting for your location...",
+    accuracyWarning: "GPS accuracy is currently too low for reliable warnings. Waiting until accuracy is within",
+    distanceHazard: "Distance to the test hazard:",
+    secondZone: "Second warning zone: 50 metres!",
+    firstZone: "First warning zone: 100 metres!",
+    noZone: "No warning zone reached.",
+    routeTitle: "ROUTE MONITORING",
+    routeDescription: "Enter your destination here. Dodan calculates a route and checks its temporary hazard data, then can open the same destination in Google Maps.",
+    destination: "Destination",
+    destinationPlaceholder: "e.g. Sfax city centre",
+    calculating: "Calculating route...",
+    calculateRoute: "Calculate and monitor route",
+    routeDistance: "Route distance:",
+    estimatedTime: "Estimated time:",
+    hazardsFound: "Hazards found along route:",
+    testData: "{t.testData}",
+    openMaps: "{t.openMaps}",
+    clearRoute: "Clear route",
+    routeNote: "Route services: OpenStreetMap search and OSRM routing. Public demo services have usage limits. Dodan does not read Google Maps' live route; it independently calculates and monitors its own route.",
+    simulatorTitle: "WARNING TEST SIMULATOR",
+    simulatorDescription: "Enable sound once before testing. Browsers may block automatic audio until you interact with the page.",
+    enableSounds: "Enable automatic warning sounds",
+    soundsEnabled: "Warning sounds enabled",
+    soundsEnabledText: "Automatic warning sounds are enabled. Warnings use each hazard's selected sound.",
+    soundsDisabledText: "Automatic warning sounds are currently disabled.",
+    chooseDistance: "Choose a simulated distance:",
+    realDistance: "{t.realDistance}",
+    simulatedDistance: "{t.simulatedDistance}",
+    metres: "metres",
+    upload: "Upload",
+    record: "Record a sound",
+    stopRecording: "Stop recording",
+    remove: "Remove",
+    tone: "Tone",
+    soundSettings: "SOUND SETTINGS",
+    reportComing: "Reporting will be added in Stage 4.",
+    drivingComing: "Driving mode will be added in Stage 3.",
     footer: 'Drive safely. Let Dodan do the shouting.',
     names: [
       'Dodan',
@@ -172,12 +218,58 @@ const translations = {
     },
   },
   fr: {
-    subtitle: 'Votre route. Vos règles. Votre âne.',
+    subtitle: 'Votre route. Vos règles. Votre sécurité.',
     settings: 'RÉGLAGES SONORES',
     volume: 'Volume',
     sound: 'Son de notification',
     report: 'SIGNALER UN DANGER',
     start: 'COMMENCER',
+    heroTag: "VOTRE COMPAGNON DE SÉCURITÉ ROUTIÈRE",
+    eyebrow: "01 / PERSONNALISATION",
+    gpsTitle: "POSITION GPS",
+    gpsDescription: "Cette fonction vérifie la position GPS de votre appareil. Les coordonnées des dangers ci-dessous sont encore des données de test, et non des signalements vérifiés.",
+    stopGps: "Arrêter le suivi GPS",
+    startGps: "Démarrer le suivi GPS",
+    latitude: "Latitude",
+    longitude: "Longitude",
+    accuracy: "Précision GPS",
+    waiting: "En attente de votre position...",
+    accuracyWarning: "La précision GPS est actuellement insuffisante pour des alertes fiables. Attente d'une précision inférieure ou égale à",
+    distanceHazard: "Distance jusqu'au danger de test :",
+    secondZone: "Deuxième zone d'alerte : 50 mètres !",
+    firstZone: "Première zone d'alerte : 100 mètres !",
+    noZone: "Aucune zone d'alerte atteinte.",
+    routeTitle: "SUIVI DE L'ITINÉRAIRE",
+    routeDescription: "Saisissez votre destination. Dodan calcule un itinéraire et vérifie les données temporaires sur les dangers, puis peut ouvrir cette destination dans Google Maps.",
+    destination: "Destination",
+    destinationPlaceholder: "Ex. : centre-ville de Sfax",
+    calculating: "Calcul de l'itinéraire...",
+    calculateRoute: "Calculer et suivre l'itinéraire",
+    routeDistance: "Distance de l'itinéraire :",
+    estimatedTime: "Durée estimée :",
+    hazardsFound: "Dangers détectés sur l'itinéraire :",
+    testData: "(données de test temporaires uniquement)",
+    openMaps: "Ouvrir la destination dans Google Maps",
+    clearRoute: "Effacer l'itinéraire",
+    routeNote: "Services d'itinéraire : recherche OpenStreetMap et calcul OSRM. Les services publics de démonstration ont des limites d'utilisation. Dodan ne lit pas l'itinéraire en direct de Google Maps ; il calcule et suit son propre itinéraire.",
+    simulatorTitle: "SIMULATEUR D'ALERTES",
+    simulatorDescription: "Activez le son une fois avant le test. Le navigateur peut bloquer la lecture automatique jusqu'à votre première interaction avec la page.",
+    enableSounds: "Activer les alertes sonores automatiques",
+    soundsEnabled: "Alertes sonores activées",
+    soundsEnabledText: "Les alertes sonores automatiques sont activées. Chaque danger utilise le son sélectionné.",
+    soundsDisabledText: "Les alertes sonores automatiques sont actuellement désactivées.",
+    chooseDistance: "Choisissez une distance simulée :",
+    realDistance: "Utiliser la distance GPS réelle",
+    simulatedDistance: "Distance simulée :",
+    metres: "mètres",
+    upload: "Importer",
+    record: "Enregistrer un son",
+    stopRecording: "Arrêter l'enregistrement",
+    remove: "Supprimer",
+    tone: "Son",
+    soundSettings: "RÉGLAGES SONORES",
+    reportComing: "Le signalement sera ajouté à l'étape 4.",
+    drivingComing: "Le mode conduite sera ajouté à l'étape 3.",
     footer: 'Conduisez prudemment. Dodan se charge du reste.',
     names: [
       'Dodan',
@@ -197,12 +289,58 @@ const translations = {
     },
   },
   ar: {
-    subtitle: 'طريقك. قواعدك. وحمارك.',
+    subtitle: 'طريقك. قواعدك. وسلامتك.',
     settings: 'إعدادات الأصوات',
     volume: 'مستوى الصوت',
     sound: 'صوت التنبيه',
     report: 'الإبلاغ عن خطر',
     start: 'ابدأ القيادة',
+    heroTag: "رفيقك للسلامة على الطرقات في تونس",
+    eyebrow: "01 / التخصيص",
+    gpsTitle: "الموقع عبر GPS",
+    gpsDescription: "يتحقق هذا القسم من موقع جهازك المباشر. إحداثيات الأخطار أدناه تجريبية وليست بلاغات مؤكدة.",
+    stopGps: "إيقاف تتبّع GPS",
+    startGps: "بدء تتبّع GPS",
+    latitude: "خط العرض",
+    longitude: "خط الطول",
+    accuracy: "دقة GPS",
+    waiting: "في انتظار تحديد موقعك...",
+    accuracyWarning: "دقة GPS الحالية غير كافية لإطلاق تنبيهات موثوقة. في انتظار تحسن الدقة إلى",
+    distanceHazard: "المسافة إلى الخطر التجريبي:",
+    secondZone: "منطقة التنبيه الثانية: 50 مترًا!",
+    firstZone: "منطقة التنبيه الأولى: 100 متر!",
+    noZone: "لم تصل إلى أي منطقة تنبيه.",
+    routeTitle: "متابعة المسار",
+    routeDescription: "أدخل وجهتك هنا. يحسب دودان المسار ويتحقق من بيانات الأخطار التجريبية، ويمكنه فتح الوجهة نفسها في خرائط Google.",
+    destination: "الوجهة",
+    destinationPlaceholder: "مثال: وسط مدينة صفاقس",
+    calculating: "جارٍ حساب المسار...",
+    calculateRoute: "احسب المسار وابدأ متابعته",
+    routeDistance: "مسافة المسار:",
+    estimatedTime: "المدة المقدّرة:",
+    hazardsFound: "الأخطار الموجودة على المسار:",
+    testData: "(بيانات تجريبية مؤقتة فقط)",
+    openMaps: "افتح الوجهة في خرائط Google",
+    clearRoute: "إلغاء المسار",
+    routeNote: "خدمات المسار: البحث عبر OpenStreetMap وحساب المسار عبر OSRM. للخدمات التجريبية العامة حدود في الاستخدام. لا يقرأ دودان المسار المباشر من خرائط Google، بل يحسب مساره ويتابعه بشكل مستقل.",
+    simulatorTitle: "محاكي اختبار التنبيهات",
+    simulatorDescription: "فعّل الصوت مرة واحدة قبل الاختبار. قد يمنع المتصفح التشغيل التلقائي للصوت حتى تتفاعل مع الصفحة.",
+    enableSounds: "تفعيل التنبيهات الصوتية التلقائية",
+    soundsEnabled: "التنبيهات الصوتية مفعّلة",
+    soundsEnabledText: "التنبيهات الصوتية التلقائية مفعّلة. يستخدم كل خطر الصوت الذي اخترته له.",
+    soundsDisabledText: "التنبيهات الصوتية التلقائية معطّلة حاليًا.",
+    chooseDistance: "اختر مسافة تجريبية:",
+    realDistance: "استخدم مسافة GPS الحقيقية",
+    simulatedDistance: "المسافة التجريبية:",
+    metres: "متر",
+    upload: "تحميل",
+    record: "تسجيل صوت",
+    stopRecording: "إيقاف التسجيل",
+    remove: "حذف",
+    tone: "نغمة",
+    soundSettings: "إعدادات الأصوات",
+    reportComing: "ستُضاف ميزة الإبلاغ في المرحلة الرابعة.",
+    drivingComing: "سيُضاف وضع القيادة في المرحلة الثالثة.",
     footer: 'قد بأمان، ودع دودان يتولى التنبيهات.',
     names: ['دودان', 'حفرة', 'رادار', 'طريق مسدود', 'كرين', 'خطر'],
     sounds: {
@@ -947,7 +1085,7 @@ function App() {
       </header>
 
       <section className="hero">
-        <div className="hero-tag">TUNISIAN ROAD COMPANION</div>
+        <div className="hero-tag">{t.heroTag}</div>
 
         <h1>
           {language === 'ar' ? (
@@ -973,15 +1111,13 @@ function App() {
 
         {language === 'ar' ? null : <p>{t.subtitle}</p>}
 
-        <div className="donkey-decoration" aria-hidden="true">
-          🫏
-        </div>
+        <div className="road-decoration" aria-hidden="true">⚠</div>
       </section>
 
       <section className="settings">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">01 / PERSONALIZE</span>
+            <span className="eyebrow">{t.eyebrow}</span>
             <h2>{t.settings}</h2>
           </div>
           <span className="sound-icon">♫</span>
@@ -1017,7 +1153,7 @@ function App() {
                 >
                   {soundFiles.map((_, index) => (
                     <option key={index} value={`sound${index + 1}`}>
-                      Tone {index + 1}
+                      {t.tone} {index + 1}
                     </option>
                   ))}
 
@@ -1086,8 +1222,8 @@ function App() {
                 >
                   <span className="record-indicator" />
                   {recordingHazardId === hazard.id
-                    ? 'Stop recording'
-                    : 'Record a sound'}
+                    ? t.stopRecording
+                    : t.record}
                 </button>
               </div>
 
@@ -1136,7 +1272,7 @@ function App() {
                         aria-label={`Delete ${sound.name}`}
                         title={`Delete ${sound.name}`}
                       >
-                        Remove
+                        {t.remove}
                       </button>
                     </div>
                   ))}
@@ -1167,62 +1303,60 @@ function App() {
       </section>
 
       <section className="gps-section">
-        <h2>GPS LOCATION</h2>
+        <h2>{t.gpsTitle}</h2>
 
         <p>
-          This checks your device's live location. The hazard coordinates below
-          are still test data, not verified road reports.
+          {t.gpsDescription}
         </p>
 
         <button
           type="button"
           onClick={isGpsTracking ? stopGpsTracking : startGpsTracking}
         >
-          {isGpsTracking ? 'Stop GPS tracking' : 'Start GPS tracking'}
+          {isGpsTracking ? t.stopGps : t.startGps}
         </button>
 
         {isGpsTracking && gpsPosition && (
           <p>
-            Latitude: {gpsPosition.coords.latitude.toFixed(6)}
+            {t.latitude}: {gpsPosition.coords.latitude.toFixed(6)}
             <br />
-            Longitude: {gpsPosition.coords.longitude.toFixed(6)}
+            {t.longitude}: {gpsPosition.coords.longitude.toFixed(6)}
             <br />
-            GPS accuracy: about {Math.round(gpsPosition.coords.accuracy)} metres
+            {t.accuracy}: {Math.round(gpsPosition.coords.accuracy)} {t.metres}
           </p>
         )}
 
-        {isGpsTracking && !gpsPosition && <p>Waiting for your location...</p>}
+        {isGpsTracking && !gpsPosition && <p>{t.waiting}</p>}
 
         {isGpsTracking &&
           gpsPosition &&
           gpsPosition.coords.accuracy > maximumGpsAccuracy && (
             <p className="gps-error">
-              GPS accuracy is currently too low for reliable warnings. Waiting
-              until accuracy is within {maximumGpsAccuracy} metres.
+              {t.accuracyWarning} {maximumGpsAccuracy} {t.metres}.
             </p>
           )}
 
         {gpsError && <p className="gps-error">{gpsError}</p>}
 
         {isGpsTracking && activeDistance !== null && (
-          <p>Distance to the test hazard: {Math.round(activeDistance)} metres</p>
+          <p>{t.distanceHazard} {Math.round(activeDistance)} {t.metres}</p>
         )}
 
         {isGpsTracking && activeDistance !== null && (
           <p>
             {isInSecondWarningZone
-              ? 'Second warning zone: 50 metres!'
+              ? t.secondZone
               : isInFirstWarningZone
-              ? 'First warning zone: 100 metres!'
-              : 'No warning zone reached.'}
+              ? t.firstZone
+              : t.noZone}
           </p>
         )}
       </section>
 
       <section className="gps-section maps-section">
-        <h2>ROUTE MONITORING</h2>
-        <p>Enter your destination here. Dodan calculates a route and checks its temporary hazard data, then can open the same destination in Google Maps.</p>
-        <label htmlFor="route-destination">Destination</label>
+        <h2>{t.routeTitle}</h2>
+        <p>{t.routeDescription}</p>
+        <label htmlFor="route-destination">{t.destination}</label>
         <input
           id="route-destination"
           className="sound-select"
@@ -1232,33 +1366,32 @@ function App() {
           onKeyDown={(event) => {
             if (event.key === 'Enter') void calculatePlannedRoute();
           }}
-          placeholder="e.g. Sfax city centre"
+          placeholder={t.destinationPlaceholder}
         />
         {!isGpsTracking && (
-          <button type="button" onClick={startGpsTracking}>Start GPS tracking</button>
+          <button type="button" onClick={startGpsTracking}>{t.startGps}</button>
         )}
         <button type="button" onClick={() => void calculatePlannedRoute()} disabled={isCalculatingRoute || !gpsPosition}>
-          {isCalculatingRoute ? 'Calculating route...' : 'Calculate and monitor route'}
+          {isCalculatingRoute ? t.calculating : t.calculateRoute}
         </button>
         {routeStatus && <p role="status">{routeStatus}</p>}
         {plannedRoute && (
           <>
-            <p><strong>Destination:</strong> {plannedRoute.destinationName}</p>
-            <p><strong>Route distance:</strong> {(plannedRoute.distance / 1000).toFixed(1)} km · <strong>Estimated time:</strong> {Math.round(plannedRoute.duration / 60)} min</p>
-            <p><strong>Hazards found along route:</strong> {routeHazards.length} (currently temporary test data only)</p>
+            <p><strong>{t.destination}:</strong> {plannedRoute.destinationName}</p>
+            <p><strong>{t.routeDistance}</strong> {(plannedRoute.distance / 1000).toFixed(1)} km · <strong>{t.estimatedTime}</strong> {Math.round(plannedRoute.duration / 60)} min</p>
+            <p><strong>{t.hazardsFound}</strong> {routeHazards.length} (currently temporary test data only)</p>
             <button type="button" className="maps-button" onClick={openPlannedRouteInMaps}>Open destination in Google Maps</button>
-            <button type="button" onClick={() => { setPlannedRoute(null); setRouteStatus('Route monitoring stopped.'); lastWarningLevelsRef.current = {}; }}>Clear route</button>
+            <button type="button" onClick={() => { setPlannedRoute(null); setRouteStatus('Route monitoring stopped.'); lastWarningLevelsRef.current = {}; }}>{t.clearRoute}</button>
           </>
         )}
-        <p className="maps-note">Route services: OpenStreetMap search and OSRM routing. Public demo services have usage limits. Dodan does not read Google Maps' live route; it independently calculates and monitors its own route.</p>
+        <p className="maps-note">{t.routeNote}</p>
       </section>
 
       <section className="gps-section">
-        <h2>WARNING TEST SIMULATOR</h2>
+        <h2>{t.simulatorTitle}</h2>
 
         <p>
-          Enable sound once before testing. Browsers may block automatic audio
-          until you interact with the page.
+          {t.simulatorDescription}
         </p>
 
         <button
@@ -1269,16 +1402,16 @@ function App() {
             lastWarningLevelsRef.current = {};
           }}
         >
-          {warningAudioUnlocked ? 'Warning sounds enabled' : 'Enable automatic warning sounds'}
+          {warningAudioUnlocked ? t.soundsEnabled : t.enableSounds}
         </button>
 
         <p>
           {warningAudioUnlocked
-            ? "Automatic warning sounds are enabled. Warnings use each hazard's selected sound."
-            : 'Automatic warning sounds are currently disabled.'}
+            ? t.soundsEnabledText
+            : t.soundsDisabledText}
         </p>
 
-        <p>Choose a simulated distance:</p>
+        <p>{t.chooseDistance}</p>
 
         <button type="button" onClick={() => setSimulatedDistance(null)}>
           Use real GPS distance
@@ -1305,21 +1438,21 @@ function App() {
         </button>
 
         {simulatedDistance !== null && (
-          <p>Simulated distance: {simulatedDistance} metres</p>
+          <p>Simulated distance: {simulatedDistance} {t.metres}</p>
         )}
       </section>
 
       <section className="actions">
         <button
           className="report-button"
-          onClick={() => alert('Reporting will be added in Stage 4.')}
+          onClick={() => alert(t.reportComing)}
         >
           <span>＋</span> {t.report}
         </button>
 
         <button
           className="start-button"
-          onClick={() => alert('Driving mode will be added in Stage 3.')}
+          onClick={() => alert(t.drivingComing)}
         >
           <span>▶</span> {t.start}
         </button>
