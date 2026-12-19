@@ -27,6 +27,7 @@ type AuthResponse = {
   msg?: string;
   message?: string;
   error_description?: string;
+  error?: string;
 };
 
 async function authRequest(
@@ -50,6 +51,7 @@ async function authRequest(
       result.msg ||
       result.message ||
       result.error_description ||
+      result.error ||
       'Authentication failed. Please try again.'
     );
   }
@@ -74,6 +76,34 @@ function toSession(result: AuthResponse): AuthSession | null {
       Math.floor(Date.now() / 1000) + (result.expires_in ?? 3600),
     user: result.user,
   };
+}
+
+
+const OAUTH_VERIFIER_KEY = 'dodan-oauth-code-verifier';
+
+function base64Url(bytes: Uint8Array): string {
+  let binary = '';
+  bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+  return btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+}
+
+export async function signInWithOAuth(provider: 'google' | 'apple'): Promise<void> {
+  const random = new Uint8Array(32);
+  crypto.getRandomValues(random);
+  const verifier = base64Url(random);
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  const challenge = base64Url(new Uint8Array(digest));
+  localStorage.setItem(OAUTH_VERIFIER_KEY, verifier);
+
+  const redirectTo = window.location.origin + window.location.pathname;
+  const params = new URLSearchParams({
+    provider,
+    redirect_to: redirectTo,
+    code_challenge: challenge,
+    code_challenge_method: 's256',
+    apikey: SUPABASE_PUBLISHABLE_KEY,
+  });
+  window.location.assign(`${SUPABASE_URL}/auth/v1/authorize?${params.toString()}`);
 }
 
 export async function signUp(
