@@ -196,6 +196,11 @@ const translations = {
     submitReport: "Save report on this device",
     cancelReport: "Cancel",
     deleteReport: "Delete",
+    confirmExists: "Confirm it exists",
+    markGone: "No longer there",
+    verificationCounts: "Local votes on this device",
+    yourVoteExists: "Your vote: exists",
+    yourVoteGone: "Your vote: no longer there",
     savedReports: "SAVED LOCAL REPORTS",
     noReports: "No reports saved on this device yet.",
     reportSaved: "Report saved on this device. It is not shared with other users.",
@@ -306,6 +311,11 @@ const translations = {
     submitReport: "Enregistrer sur cet appareil",
     cancelReport: "Annuler",
     deleteReport: "Supprimer",
+    confirmExists: "Confirmer que le danger existe",
+    markGone: "Le danger n'existe plus",
+    verificationCounts: "Votes locaux sur cet appareil",
+    yourVoteExists: "Votre vote : existe",
+    yourVoteGone: "Votre vote : n'existe plus",
     savedReports: "SIGNALEMENTS LOCAUX ENREGISTRÉS",
     noReports: "Aucun signalement enregistré sur cet appareil.",
     reportSaved: "Signalement enregistré sur cet appareil. Il n'est pas partagé avec les autres utilisateurs.",
@@ -416,6 +426,11 @@ const translations = {
     submitReport: "حفظ البلاغ على هذا الجهاز",
     cancelReport: "إلغاء",
     deleteReport: "حذف",
+    confirmExists: "أؤكد أن الخطر موجود",
+    markGone: "الخطر لم يعد موجودًا",
+    verificationCounts: "أصوات محلية على هذا الجهاز",
+    yourVoteExists: "تصويتك: الخطر موجود",
+    yourVoteGone: "تصويتك: الخطر لم يعد موجودًا",
     savedReports: "البلاغات المحفوظة محليًا",
     noReports: "لا توجد بلاغات محفوظة على هذا الجهاز بعد.",
     reportSaved: "تم حفظ البلاغ على هذا الجهاز. لن تتم مشاركته مع المستخدمين الآخرين.",
@@ -592,6 +607,9 @@ type LocalHazardReport = {
   longitude: number;
   description: string;
   createdAt: string;
+  confirmations?: number;
+  notPresentVotes?: number;
+  localVote?: 'exists' | 'gone';
 };
 
 type PlannedRoute = {
@@ -1182,6 +1200,20 @@ function App() {
     setLocalReports((previous) => previous.filter((report) => report.id !== reportId));
   };
 
+  const voteOnLocalReport = (reportId: string, vote: 'exists' | 'gone') => {
+    setLocalReports((previous) => previous.map((report) => {
+      if (report.id !== reportId) return report;
+      const oldVote = report.localVote;
+      if (oldVote === vote) return report;
+      return {
+        ...report,
+        confirmations: Math.max(0, report.confirmations || 0) + (vote === 'exists' ? 1 : 0) - (oldVote === 'exists' ? 1 : 0),
+        notPresentVotes: Math.max(0, report.notPresentVotes || 0) + (vote === 'gone' ? 1 : 0) - (oldVote === 'gone' ? 1 : 0),
+        localVote: vote,
+      };
+    }));
+  };
+
   const saveLocalReport = () => {
     const latitude = Number(reportLatitude);
     const longitude = Number(reportLongitude);
@@ -1702,6 +1734,12 @@ function App() {
                   <span>{report.latitude.toFixed(6)}, {report.longitude.toFixed(6)}</span>
                   {report.description && <p>{report.description}</p>}
                   <small>{new Date(report.createdAt).toLocaleString(language === 'ar' ? 'ar-TN' : language === 'fr' ? 'fr-TN' : 'en-GB')}</small>
+                  <p><strong>{t.verificationCounts}:</strong> {t.confirmExists}: {report.confirmations || 0} · {t.markGone}: {report.notPresentVotes || 0}</p>
+                  {report.localVote && <small>{report.localVote === 'exists' ? t.yourVoteExists : t.yourVoteGone}</small>}
+                  <div className="report-form-actions">
+                    <button type="button" onClick={() => voteOnLocalReport(report.id, 'exists')} disabled={report.localVote === 'exists'}>{t.confirmExists}</button>
+                    <button type="button" onClick={() => voteOnLocalReport(report.id, 'gone')} disabled={report.localVote === 'gone'}>{t.markGone}</button>
+                  </div>
                   <button type="button" className="local-report-delete" onClick={() => deleteLocalReport(report.id)}>{t.deleteReport}</button>
                 </article>
               ))
