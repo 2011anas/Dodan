@@ -554,35 +554,66 @@ function App() {
 
   const startGpsTracking = () => {
     if (!navigator.geolocation) {
-      setGpsError('Geolocation is not supported by this browser.');
+      setGpsError('This browser does not support GPS location.');
+      setIsGpsTracking(false);
       return;
     }
 
+    // Clear old readings so the interface never presents a previous session
+    // as the user's current location.
+    setGpsPosition(null);
+    setHazardDistances({});
+    lastWarningLevelsRef.current = {};
     setGpsError('');
 
-    const watchId = navigator.geolocation.watchPosition(
-      (position) => {
-        setGpsPosition(position);
-        setGpsError('');
-      },
-      (error) => {
-        setGpsError(error.message);
-        setIsGpsTracking(false);
+    try {
+      const watchId = navigator.geolocation.watchPosition(
+        (position) => {
+          const { latitude, longitude, accuracy } = position.coords;
 
-        if (gpsWatchIdRef.current !== null) {
-          navigator.geolocation.clearWatch(gpsWatchIdRef.current);
-          gpsWatchIdRef.current = null;
+          if (
+            !Number.isFinite(latitude) ||
+            !Number.isFinite(longitude) ||
+            !Number.isFinite(accuracy)
+          ) {
+            setGpsError('The GPS returned an invalid location. Please try again.');
+            return;
+          }
+
+          setGpsPosition(position);
+          setGpsError('');
+        },
+        (error) => {
+          const messages: Record<number, string> = {
+            1: 'Location permission was denied. Allow location access in your browser settings.',
+            2: 'Your location is currently unavailable. Check your device location settings and try again.',
+            3: 'GPS took too long to respond. Try again somewhere with a clearer view of the sky.',
+          };
+
+          setGpsError(
+            messages[error.code] || 'GPS could not get your location. Please try again.'
+          );
+          setIsGpsTracking(false);
+
+          if (gpsWatchIdRef.current !== null) {
+            navigator.geolocation.clearWatch(gpsWatchIdRef.current);
+            gpsWatchIdRef.current = null;
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 1000,
+          timeout: 20000,
         }
-      },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 3000,
-        timeout: 15000,
-      }
-    );
+      );
 
-    gpsWatchIdRef.current = watchId;
-    setIsGpsTracking(true);
+      gpsWatchIdRef.current = watchId;
+      setIsGpsTracking(true);
+    } catch (error) {
+      console.error('Could not start GPS tracking:', error);
+      setGpsError('GPS could not be started. Check browser permissions and try again.');
+      setIsGpsTracking(false);
+    }
   };
 
   const stopGpsTracking = () => {
@@ -592,6 +623,9 @@ function App() {
     }
 
     setIsGpsTracking(false);
+    setGpsPosition(null);
+    setHazardDistances({});
+    lastWarningLevelsRef.current = {};
   };
 
   useEffect(() => {
@@ -965,6 +999,11 @@ function App() {
       <section className="gps-section">
         <h2>GPS LOCATION</h2>
 
+        <p>
+          This checks your device's live location. The hazard coordinates below
+          are still test data, not verified road reports.
+        </p>
+
         <button
           type="button"
           onClick={isGpsTracking ? stopGpsTracking : startGpsTracking}
@@ -978,7 +1017,7 @@ function App() {
             <br />
             Longitude: {gpsPosition.coords.longitude.toFixed(6)}
             <br />
-            Accuracy: {Math.round(gpsPosition.coords.accuracy)} metres
+            GPS accuracy: about {Math.round(gpsPosition.coords.accuracy)} metres
           </p>
         )}
 
@@ -986,11 +1025,11 @@ function App() {
 
         {gpsError && <p className="gps-error">{gpsError}</p>}
 
-        {activeDistance !== null && (
-          <p>Nearest hazard: {Math.round(activeDistance)} metres</p>
+        {isGpsTracking && activeDistance !== null && (
+          <p>Distance to the test hazard: {Math.round(activeDistance)} metres</p>
         )}
 
-        {activeDistance !== null && (
+        {isGpsTracking && activeDistance !== null && (
           <p>
             {isInSecondWarningZone
               ? 'Second warning zone: 50 metres!'
