@@ -196,6 +196,7 @@ const translations = {
     descriptionPlaceholder: "Describe the hazard or add useful details...",
     submitReport: "Save report on this device",
     cancelReport: "Cancel",
+    deleteReport: "Delete",
     savedReports: "SAVED LOCAL REPORTS",
     noReports: "No reports saved on this device yet.",
     reportSaved: "Report saved on this device. It is not shared with other users.",
@@ -306,6 +307,7 @@ const translations = {
     descriptionPlaceholder: "Décrivez le danger ou ajoutez des précisions utiles...",
     submitReport: "Enregistrer sur cet appareil",
     cancelReport: "Annuler",
+    deleteReport: "Supprimer",
     savedReports: "SIGNALEMENTS LOCAUX ENREGISTRÉS",
     noReports: "Aucun signalement enregistré sur cet appareil.",
     reportSaved: "Signalement enregistré sur cet appareil. Il n'est pas partagé avec les autres utilisateurs.",
@@ -416,6 +418,7 @@ const translations = {
     descriptionPlaceholder: "صف الخطر أو أضف تفاصيل مفيدة...",
     submitReport: "حفظ البلاغ على هذا الجهاز",
     cancelReport: "إلغاء",
+    deleteReport: "حذف",
     savedReports: "البلاغات المحفوظة محليًا",
     noReports: "لا توجد بلاغات محفوظة على هذا الجهاز بعد.",
     reportSaved: "تم حفظ البلاغ على هذا الجهاز. لن تتم مشاركته مع المستخدمين الآخرين.",
@@ -1169,6 +1172,10 @@ function App() {
     );
   };
 
+  const deleteLocalReport = (reportId: string) => {
+    setLocalReports((previous) => previous.filter((report) => report.id !== reportId));
+  };
+
   const saveLocalReport = () => {
     const latitude = Number(reportLatitude);
     const longitude = Number(reportLongitude);
@@ -1684,6 +1691,7 @@ function App() {
                   <span>{report.latitude.toFixed(6)}, {report.longitude.toFixed(6)}</span>
                   {report.description && <p>{report.description}</p>}
                   <small>{new Date(report.createdAt).toLocaleString(language === 'ar' ? 'ar-TN' : language === 'fr' ? 'fr-TN' : 'en-GB')}</small>
+                  <button type="button" className="local-report-delete" onClick={() => deleteLocalReport(report.id)}>{t.deleteReport}</button>
                 </article>
               ))
             )}
