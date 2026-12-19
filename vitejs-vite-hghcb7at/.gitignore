@@ -1,0 +1,15 @@
+# Dependencies
+**/node_modules/
+
+# Build output and Vite cache
+**/dist/
+**/.vite/
+
+# Local environment files (keep example templates)
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local editor and operating-system files
+**/*.local
+**/.DS_Store
