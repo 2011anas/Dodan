@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import './App.css';
-import dodanIcon from './assets/dodan.png';
-import holeIcon from './assets/hole.png';
-import impasseIcon from './assets/impasse.png';
-import radarIcon from './assets/radar.png';
-import sandIcon from './assets/sand-street.png';
-import customIcon from './assets/custom-danger.png';
 import beep1 from './sounds/beep1.mp3';
 import beep2 from './sounds/beep2.mp3';
 import beep3 from './sounds/beep3.mp3';
@@ -451,23 +445,88 @@ type CustomSound = {
 };
 
 function HazardIcon({ id }: { id: string }) {
-  const icons: Record<string, string> = {
-    dodan: dodanIcon,
-    hole: holeIcon,
-    impasse: impasseIcon,
-    radar: radarIcon,
-    sand: sandIcon,
-    custom: customIcon,
+  const common = {
+    viewBox: "0 0 100 100",
+    className: "hazard-drawing",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 5,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true as const,
   };
 
-  return (
-    <img
-      src={icons[id] || customIcon}
-      className="hazard-image"
-      alt=""
-      aria-hidden="true"
-    />
-  );
+  switch (id) {
+    case "dodan":
+      return (
+        <svg {...common}>
+          <path d="M8 68 H30 Q38 68 42 55 Q46 42 54 42 Q62 42 66 55 Q70 68 78 68 H92" />
+          <path d="M8 82 H92" strokeDasharray="8 8" opacity=".45" />
+          <path d="M14 26 V42 M86 26 V42" opacity=".35" />
+          <path d="M34 24 L66 24" strokeWidth="3" opacity=".4" />
+          <circle cx="54" cy="42" r="4" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "hole":
+      return (
+        <svg {...common}>
+          <path d="M8 28 H34 M66 28 H92 M8 78 H30 M70 78 H92" opacity=".45" />
+          <path d="M12 48 L25 42 L31 52 L39 47 L45 57" />
+          <path d="M88 48 L75 42 L69 52 L61 47 L55 57" />
+          <path d="M28 65 Q34 49 50 51 Q68 49 74 65 Q68 82 50 83 Q32 82 28 65Z" fill="currentColor" opacity=".16" />
+          <path d="M28 65 Q34 49 50 51 Q68 49 74 65 Q68 82 50 83 Q32 82 28 65Z" />
+          <path d="M43 60 L50 68 L57 60" opacity=".65" />
+        </svg>
+      );
+    case "radar":
+      return (
+        <svg {...common}>
+          <path d="M18 82 H82" opacity=".4" />
+          <path d="M29 40 Q30 24 48 22 Q66 23 68 40 L68 47 H29Z" fill="currentColor" opacity=".14" />
+          <path d="M29 40 Q30 24 48 22 Q66 23 68 40" />
+          <path d="M23 42 H74 L68 49 H29Z" fill="currentColor" />
+          <path d="M40 50 Q48 57 57 50" />
+          <path d="M40 60 Q49 66 58 60" opacity=".55" />
+          <path d="M37 49 L37 72 Q49 82 62 72 L62 49" />
+          <path d="M61 60 L77 54 L83 60 L67 69" fill="currentColor" opacity=".18" />
+          <path d="M61 60 L77 54 L83 60 L67 69" />
+          <path d="M76 46 Q87 40 91 49 M79 38 Q94 30 98 43" strokeWidth="3" />
+        </svg>
+      );
+    case "impasse":
+      return (
+        <svg {...common}>
+          <path d="M14 72 H86" strokeWidth="7" opacity=".28" />
+          <path d="M50 82 V45" />
+          <path d="M50 45 V20" strokeDasharray="5 7" opacity=".5" />
+          <path d="M24 31 H76" strokeWidth="8" />
+          <path d="M30 24 L38 38 M46 24 L54 38 M62 24 L70 38" strokeWidth="4" />
+          <path d="M34 83 H66" opacity=".45" />
+        </svg>
+      );
+    case "sand":
+      return (
+        <svg {...common}>
+          <path d="M9 24 Q27 32 18 48 Q12 62 28 78 M91 24 Q73 32 82 48 Q88 62 72 78" />
+          <path d="M34 18 Q45 30 39 43 Q33 57 48 82 M66 18 Q55 30 61 43 Q67 57 52 82" opacity=".4" />
+          <path d="M50 22 L46 34 M50 48 L46 56 M50 70 L46 78" strokeWidth="3" strokeDasharray="2 5" />
+          <circle cx="25" cy="29" r="3" fill="currentColor" stroke="none" />
+          <circle cx="75" cy="65" r="4" fill="currentColor" stroke="none" />
+          <circle cx="30" cy="72" r="2.5" fill="currentColor" stroke="none" />
+          <circle cx="72" cy="34" r="2.5" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    default:
+      return (
+        <svg {...common}>
+          <path d="M50 10 L91 83 H9Z" fill="currentColor" opacity=".12" />
+          <path d="M50 10 L91 83 H9Z" />
+          <path d="M50 34 V56" strokeWidth="8" />
+          <circle cx="50" cy="69" r="4" fill="currentColor" stroke="none" />
+          <path d="M76 18 L84 10 M82 29 H94" strokeWidth="3" opacity=".5" />
+        </svg>
+      );
+  }
 }
 
 function calculateDistance(
