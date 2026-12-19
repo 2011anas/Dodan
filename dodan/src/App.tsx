@@ -1274,7 +1274,7 @@ function App() {
 
         <p>
           {warningAudioUnlocked
-            ? 'Automatic warning sounds are enabled. Warnings use each hazard's selected sound.'
+            ? "Automatic warning sounds are enabled. Warnings use each hazard's selected sound."
             : 'Automatic warning sounds are currently disabled.'}
         </p>
 
