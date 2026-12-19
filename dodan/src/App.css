@@ -647,3 +647,124 @@ footer {
 .maps-note {
   margin: 0;
 }
+
+
+/* Local hazard reporting form */
+.reporting-section {
+  margin-top: 28px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e5e5dc;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.reporting-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 5px;
+}
+.reporting-heading h2 {
+  margin: 5px 0 0;
+  font-family: 'Outfit', sans-serif;
+}
+.report-close {
+  border: 0;
+  background: #f1f1eb;
+  color: #354036;
+  border-radius: 9px;
+  width: 36px;
+  height: 36px;
+  font-size: 24px;
+  cursor: pointer;
+}
+.location-button,
+.report-save-button,
+.report-cancel-button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.location-button {
+  background: #edf0df;
+  color: #3d4b2c;
+  align-self: flex-start;
+}
+.report-coordinates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.report-description {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid #e5e5dd;
+  border-radius: 8px;
+  background: #fafaf7;
+  color: #29312d;
+  padding: 11px;
+  font: inherit;
+  outline-color: #a8b83b;
+}
+.report-status {
+  margin: 2px 0;
+  color: #53652d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.report-form-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.report-save-button {
+  background: #d9e75a;
+  color: #273128;
+}
+.report-cancel-button {
+  background: #f1f1eb;
+  color: #354036;
+}
+.local-reports {
+  margin-top: 12px;
+  border-top: 1px solid #ecece5;
+  padding-top: 12px;
+}
+.local-reports h3 {
+  font-size: 13px;
+  letter-spacing: .5px;
+}
+.local-reports > p,
+.local-report-card {
+  color: #6f756c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.local-report-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px;
+  margin-top: 8px;
+  background: #f7f7f2;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.local-report-card strong {
+  color: #303a31;
+}
+.local-report-card p {
+  margin: 3px 0;
+}
+.local-report-card small {
+  color: #92958b;
+}
+@media (max-width: 520px) {
+  .reporting-section { padding: 17px; }
+  .report-coordinates { grid-template-columns: 1fr; }
+}
