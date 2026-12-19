@@ -269,6 +269,38 @@ function calculateDistance(
   return earthRadius * c;
 }
 
+type RoutePoint = [number, number];
+
+type PlannedRoute = {
+  destinationName: string;
+  destination: RoutePoint;
+  coordinates: RoutePoint[];
+  distance: number;
+  duration: number;
+};
+
+function distanceToRoute(latitude: number, longitude: number, route: RoutePoint[]) {
+  if (route.length < 2) return Number.POSITIVE_INFINITY;
+  let minimum = Number.POSITIVE_INFINITY;
+  const metresPerDegree = 111320;
+  for (let i = 1; i < route.length; i += 1) {
+    const [lon1, lat1] = route[i - 1];
+    const [lon2, lat2] = route[i];
+    const meanLatitude = ((lat1 + lat2) / 2) * Math.PI / 180;
+    const xScale = metresPerDegree * Math.cos(meanLatitude);
+    const ax = (lon1 - longitude) * xScale;
+    const ay = (lat1 - latitude) * metresPerDegree;
+    const bx = (lon2 - longitude) * xScale;
+    const by = (lat2 - latitude) * metresPerDegree;
+    const dx = bx - ax;
+    const dy = by - ay;
+    const lengthSquared = dx * dx + dy * dy;
+    const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lengthSquared));
+    minimum = Math.min(minimum, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return minimum;
+}
+
 function App() {
   const [language, setLanguage] = useState<Language>('en');
 
@@ -292,7 +324,20 @@ function App() {
 
   const lastWarningLevelsRef = useRef<Record<string, number>>({});
 
-  const activeDistances = roadHazards.map((hazard) => ({
+  const [destinationInput, setDestinationInput] = useState('');
+  const [plannedRoute, setPlannedRoute] = useState<PlannedRoute | null>(null);
+  const [routeStatus, setRouteStatus] = useState('');
+  const [isCalculatingRoute, setIsCalculatingRoute] = useState(false);
+  const rerouteInProgressRef = useRef(false);
+  const lastRerouteAtRef = useRef(0);
+
+  const routeHazards = plannedRoute
+    ? roadHazards.filter((hazard) =>
+        distanceToRoute(hazard.latitude, hazard.longitude, plannedRoute.coordinates) <= 45
+      )
+    : roadHazards;
+
+  const activeDistances = routeHazards.map((hazard) => ({
     hazard,
     distance:
       simulatedDistance !== null
@@ -618,6 +663,102 @@ function App() {
       setIsGpsTracking(false);
     }
   };
+
+
+  const calculatePlannedRoute = async (destinationOverride?: string) => {
+    const destinationText = (destinationOverride ?? destinationInput).trim();
+    if (!destinationText) {
+      setRouteStatus('Enter a destination first.');
+      return;
+    }
+    if (!gpsPosition) {
+      setRouteStatus('Start GPS tracking and wait for a location fix before calculating a route.');
+      return;
+    }
+
+    setIsCalculatingRoute(true);
+    setRouteStatus('Finding the destination and calculating a driving route...');
+    try {
+      const geocodeResponse = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(destinationText)}`,
+        { headers: { Accept: 'application/json' } }
+      );
+      if (!geocodeResponse.ok) throw new Error('The destination search service is unavailable.');
+      const places = (await geocodeResponse.json()) as { lat: string; lon: string; display_name: string }[];
+      if (!places.length) throw new Error('Destination not found. Try a nearby town, street, or landmark.');
+
+      const destination: RoutePoint = [Number(places[0].lon), Number(places[0].lat)];
+      const origin: RoutePoint = [gpsPosition.coords.longitude, gpsPosition.coords.latitude];
+      const routeResponse = await fetch(
+        `https://router.project-osrm.org/route/v1/driving/${origin[0]},${origin[1]};${destination[0]},${destination[1]}?overview=full&geometries=geojson&steps=false`
+      );
+      if (!routeResponse.ok) throw new Error('The routing service is unavailable.');
+      const routeData = await routeResponse.json();
+      const route = routeData.routes?.[0];
+      if (!route?.geometry?.coordinates?.length) throw new Error('No driving route was found for that destination.');
+
+      setPlannedRoute({
+        destinationName: places[0].display_name,
+        destination,
+        coordinates: route.geometry.coordinates as RoutePoint[],
+        distance: route.distance,
+        duration: route.duration,
+      });
+      lastWarningLevelsRef.current = {};
+      setRouteStatus('Route ready. Dodan will monitor reported test hazards along this route and near your live position.');
+    } catch (error) {
+      setRouteStatus(error instanceof Error ? error.message : 'Could not calculate the route. Please try again.');
+    } finally {
+      setIsCalculatingRoute(false);
+    }
+  };
+
+  const openPlannedRouteInMaps = () => {
+    if (!plannedRoute || !gpsPosition) return;
+    const url = `https://www.google.com/maps/dir/?api=1&origin=${gpsPosition.coords.latitude},${gpsPosition.coords.longitude}&destination=${plannedRoute.destination[1]},${plannedRoute.destination[0]}&travelmode=driving`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  useEffect(() => {
+    if (!plannedRoute || !gpsPosition || gpsPosition.coords.accuracy > maximumGpsAccuracy) return;
+    const distanceFromRoute = distanceToRoute(
+      gpsPosition.coords.latitude,
+      gpsPosition.coords.longitude,
+      plannedRoute.coordinates
+    );
+    const now = Date.now();
+    if (distanceFromRoute > 90 && now - lastRerouteAtRef.current > 45000 && !rerouteInProgressRef.current) {
+      rerouteInProgressRef.current = true;
+      lastRerouteAtRef.current = now;
+      setRouteStatus('You appear to have left the planned route. Updating it from your current GPS position...');
+      const destination = plannedRoute.destination;
+      const updateRoute = async () => {
+        try {
+          const origin = [gpsPosition.coords.longitude, gpsPosition.coords.latitude];
+          const response = await fetch(
+            `https://router.project-osrm.org/route/v1/driving/${origin[0]},${origin[1]};${destination[0]},${destination[1]}?overview=full&geometries=geojson&steps=false`
+          );
+          if (!response.ok) throw new Error('Rerouting service unavailable.');
+          const data = await response.json();
+          const route = data.routes?.[0];
+          if (!route?.geometry?.coordinates?.length) throw new Error('No alternative route found.');
+          setPlannedRoute((previous) => previous ? {
+            ...previous,
+            coordinates: route.geometry.coordinates as RoutePoint[],
+            distance: route.distance,
+            duration: route.duration,
+          } : previous);
+          lastWarningLevelsRef.current = {};
+          setRouteStatus('Route updated from your current location.');
+        } catch {
+          setRouteStatus('Could not update the route right now. GPS hazard checks near your position remain active.');
+        } finally {
+          rerouteInProgressRef.current = false;
+        }
+      };
+      void updateRoute();
+    }
+  }, [gpsPosition, plannedRoute]);
 
   const stopGpsTracking = () => {
     if (gpsWatchIdRef.current !== null) {
@@ -1069,32 +1210,37 @@ function App() {
       </section>
 
       <section className="gps-section maps-section">
-        <h2>GOOGLE MAPS</h2>
-
-        <p>
-          Connect your current GPS position to Google Maps and test a route to
-          Dodan's temporary test hazard.
-        </p>
-
-        {gpsPosition ? (
-          <a
-            className="maps-button"
-            href={`https://www.google.com/maps/dir/?api=1&origin=${gpsPosition.coords.latitude},${gpsPosition.coords.longitude}&destination=${roadHazards[0].latitude},${roadHazards[0].longitude}&travelmode=driving`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open route in Google Maps
-          </a>
-        ) : (
-          <p className="maps-hint">
-            Start GPS tracking above first. Your location will be used only when
-            you click the button.
-          </p>
+        <h2>ROUTE MONITORING</h2>
+        <p>Enter your destination here. Dodan calculates a route and checks its temporary hazard data, then can open the same destination in Google Maps.</p>
+        <label htmlFor="route-destination">Destination</label>
+        <input
+          id="route-destination"
+          className="sound-select"
+          type="text"
+          value={destinationInput}
+          onChange={(event) => setDestinationInput(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') void calculatePlannedRoute();
+          }}
+          placeholder="e.g. Sfax city centre"
+        />
+        {!isGpsTracking && (
+          <button type="button" onClick={startGpsTracking}>Start GPS tracking</button>
         )}
-
-        <p className="maps-note">
-          The destination is test data in Sfax, not a verified road hazard.
-        </p>
+        <button type="button" onClick={() => void calculatePlannedRoute()} disabled={isCalculatingRoute || !gpsPosition}>
+          {isCalculatingRoute ? 'Calculating route...' : 'Calculate and monitor route'}
+        </button>
+        {routeStatus && <p role="status">{routeStatus}</p>}
+        {plannedRoute && (
+          <>
+            <p><strong>Destination:</strong> {plannedRoute.destinationName}</p>
+            <p><strong>Route distance:</strong> {(plannedRoute.distance / 1000).toFixed(1)} km · <strong>Estimated time:</strong> {Math.round(plannedRoute.duration / 60)} min</p>
+            <p><strong>Hazards found along route:</strong> {routeHazards.length} (currently temporary test data only)</p>
+            <button type="button" className="maps-button" onClick={openPlannedRouteInMaps}>Open destination in Google Maps</button>
+            <button type="button" onClick={() => { setPlannedRoute(null); setRouteStatus('Route monitoring stopped.'); lastWarningLevelsRef.current = {}; }}>Clear route</button>
+          </>
+        )}
+        <p className="maps-note">Route services: OpenStreetMap search and OSRM routing. Public demo services have usage limits. Dodan does not read Google Maps' live route; it independently calculates and monitors its own route.</p>
       </section>
 
       <section className="gps-section">
@@ -1118,7 +1264,7 @@ function App() {
 
         <p>
           {warningAudioUnlocked
-            ? 'Automatic warning sounds are enabled. The test hazard uses your Dodan sound setting.'
+            ? 'Automatic warning sounds are enabled. Warnings use each hazard's selected sound.'
             : 'Automatic warning sounds are currently disabled.'}
         </p>
 
