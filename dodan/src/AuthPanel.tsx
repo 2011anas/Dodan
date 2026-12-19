@@ -92,6 +92,8 @@ export default function AuthPanel({ language }: { language: Language }) {
     let active = true;
     void restoreSession().then((saved) => {
       if (active) setSession(saved);
+    }).catch((reason) => {
+      if (active) setError(reason instanceof Error ? reason.message : 'Sign-in failed.');
     });
     return () => {
       active = false;
