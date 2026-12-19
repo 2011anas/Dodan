@@ -1,0 +1,154 @@
+const SUPABASE_URL = 'https://dnwglysbteltnvrlillx.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_IE6n8MeiNnAeXZAHMFdmpg_ka0_Hyy0';
+
+const SESSION_STORAGE_KEY = 'dodan-supabase-session';
+
+export type AuthUser = {
+  id: string;
+  email?: string;
+  user_metadata?: {
+    display_name?: string;
+  };
+};
+
+export type AuthSession = {
+  access_token: string;
+  refresh_token: string;
+  expires_at: number;
+  user: AuthUser;
+};
+
+type AuthResponse = {
+  access_token?: string;
+  refresh_token?: string;
+  expires_in?: number;
+  expires_at?: number;
+  user?: AuthUser;
+  msg?: string;
+  message?: string;
+  error_description?: string;
+};
+
+async function authRequest(
+  path: string,
+  body?: Record<string, unknown>,
+  accessToken?: string
+): Promise<AuthResponse> {
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+
+  const result = (await response.json().catch(() => ({}))) as AuthResponse;
+  if (!response.ok) {
+    throw new Error(
+      result.msg ||
+      result.message ||
+      result.error_description ||
+      'Authentication failed. Please try again.'
+    );
+  }
+  return result;
+}
+
+function saveSession(session: AuthSession | null) {
+  if (session) {
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+  } else {
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+  }
+}
+
+function toSession(result: AuthResponse): AuthSession | null {
+  if (!result.access_token || !result.refresh_token || !result.user) return null;
+  return {
+    access_token: result.access_token,
+    refresh_token: result.refresh_token,
+    expires_at:
+      result.expires_at ??
+      Math.floor(Date.now() / 1000) + (result.expires_in ?? 3600),
+    user: result.user,
+  };
+}
+
+export async function signUp(
+  email: string,
+  password: string,
+  displayName: string
+): Promise<{ session: AuthSession | null }> {
+  const result = await authRequest('signup', {
+    email,
+    password,
+    data: { display_name: displayName },
+  });
+  const session = toSession(result);
+  if (session) saveSession(session);
+  return { session };
+}
+
+export async function signIn(
+  email: string,
+  password: string
+): Promise<AuthSession> {
+  const result = await authRequest('token?grant_type=password', {
+    email,
+    password,
+  });
+  const session = toSession(result);
+  if (!session) throw new Error('Supabase did not return a valid session.');
+  saveSession(session);
+  return session;
+}
+
+export async function signOut(session: AuthSession | null): Promise<void> {
+  try {
+    if (session?.access_token) {
+      await authRequest('logout', {}, session.access_token);
+    }
+  } finally {
+    saveSession(null);
+  }
+}
+
+export async function restoreSession(): Promise<AuthSession | null> {
+  const saved = localStorage.getItem(SESSION_STORAGE_KEY);
+  if (!saved) return null;
+
+  let session: AuthSession;
+  try {
+    session = JSON.parse(saved) as AuthSession;
+  } catch {
+    saveSession(null);
+    return null;
+  }
+
+  if (
+    session.access_token &&
+    session.refresh_token &&
+    session.expires_at > Math.floor(Date.now() / 1000) + 60
+  ) {
+    return session;
+  }
+
+  if (!session.refresh_token) {
+    saveSession(null);
+    return null;
+  }
+
+  try {
+    const result = await authRequest('token?grant_type=refresh_token', {
+      refresh_token: session.refresh_token,
+    });
+    const refreshed = toSession(result);
+    saveSession(refreshed);
+    return refreshed;
+  } catch {
+    saveSession(null);
+    return null;
+  }
+}
