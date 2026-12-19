@@ -150,7 +150,7 @@ create trigger update_hazard_status_after_vote
   for each row execute function public.update_hazard_status_from_votes();
 
 -- Users may remove only their own reports. Keep the row as history.
-create or replace function public.remove_own_hazard(hazard_id uuid)
+create or replace function public.remove_own_hazard(target_hazard_id uuid)
 returns void
 language plpgsql
 security definer
@@ -160,7 +160,7 @@ begin
   update public.hazards
     set status = 'removed',
         removed_at = now()
-  where id = hazard_id
+  where id = target_hazard_id
     and reporter_id = auth.uid()
     and status <> 'removed';
 
