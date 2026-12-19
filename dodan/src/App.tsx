@@ -649,11 +649,7 @@ function App() {
 
   const t = translations[language];
 
-  const previewSound = (
-    sound: SoundId,
-    volume: number,
-    repeatCount = 1
-  ) => {
+  const previewSound = (sound: SoundId, volume: number) => {
     const customSound = Object.values(customSounds)
       .flat()
       .find((item) => item.id === sound);
@@ -672,54 +668,10 @@ function App() {
     previewAudioRef.current = audio;
     audio.volume = Math.min(1, volume / 100);
 
-    let playsRemaining = Math.max(1, repeatCount);
-    let repeatStarted = false;
-
-    // Start the next beep slightly before the audio file ends. This trims
-    // trailing silence from the first play and makes the double alert tighter.
-    audio.addEventListener('timeupdate', () => {
-      if (
-        previewAudioRef.current !== audio ||
-        playsRemaining <= 1 ||
-        repeatStarted ||
-        !Number.isFinite(audio.duration)
-      ) {
-        return;
-      }
-
-      if (audio.duration - audio.currentTime <= 0.15) {
-        repeatStarted = true;
-        playsRemaining -= 1;
-        audio.currentTime = 0;
-
-        void audio.play().catch((error) => {
-          if (previewAudioRef.current === audio) {
-            previewAudioRef.current = null;
-          }
-
-          console.error('Audio playback failed:', error);
-        });
-      }
-    });
-
     audio.addEventListener('ended', () => {
-      if (previewAudioRef.current !== audio) return;
-
-      if (playsRemaining > 1 && !repeatStarted) {
-        playsRemaining -= 1;
-        audio.currentTime = 0;
-        void audio.play().catch((error) => {
-          if (previewAudioRef.current === audio) {
-            previewAudioRef.current = null;
-          }
-
-          console.error('Audio playback failed:', error);
-        });
-      } else {
+      if (previewAudioRef.current === audio) {
         previewAudioRef.current = null;
       }
-
-      repeatStarted = false;
     });
 
     void audio.play().catch((error) => {
@@ -744,8 +696,7 @@ function App() {
 
     previewSound(
       sounds[hazardSettings.id],
-      volumes[hazardSettings.id],
-      warningLevel === 2 ? 2 : 1
+      volumes[hazardSettings.id]
     );
   };
 
