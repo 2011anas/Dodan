@@ -177,8 +177,8 @@ const translations = {
     routeDistance: "Route distance:",
     estimatedTime: "Estimated time:",
     hazardsFound: "Hazards found along route:",
-    testData: "{t.testData}",
-    openMaps: "{t.openMaps}",
+    testData: "(currently temporary test data only)",
+    openMaps: "Open destination in Google Maps",
     clearRoute: "Clear route",
     routeNote: "Route services: OpenStreetMap search and OSRM routing. Public demo services have usage limits. Dodan does not read Google Maps' live route; it independently calculates and monitors its own route.",
     simulatorTitle: "WARNING TEST SIMULATOR",
@@ -188,8 +188,8 @@ const translations = {
     soundsEnabledText: "Automatic warning sounds are enabled. Warnings use each hazard's selected sound.",
     soundsDisabledText: "Automatic warning sounds are currently disabled.",
     chooseDistance: "Choose a simulated distance:",
-    realDistance: "{t.realDistance}",
-    simulatedDistance: "{t.simulatedDistance}",
+    realDistance: "Use real GPS distance",
+    simulatedDistance: "Simulated distance:",
     metres: "metres",
     upload: "Upload",
     record: "Record a sound",
@@ -199,6 +199,30 @@ const translations = {
     soundSettings: "SOUND SETTINGS",
     reportComing: "Reporting will be added in Stage 4.",
     drivingComing: "Driving mode will be added in Stage 3.",
+    previewSound: "Preview selected sound",
+    language: "Language",
+    min: "min",
+    routeReady: "Route ready. Dodan will monitor reported test hazards along this route and near your live position.",
+    routeStopped: "Route monitoring stopped.",
+    routeUpdated: "Route updated from your current location.",
+    routeUpdateFailed: "Could not update the route right now. GPS hazard checks near your position remain active.",
+    enterDestination: "Enter a destination first.",
+    needGps: "Start GPS tracking and wait for a location fix before calculating a route.",
+    findingRoute: "Finding the destination and calculating a driving route...",
+    destinationNotFound: "Destination not found. Try adding the city or governorate.",
+    routeUnavailable: "No driving route was found for this destination.",
+    routeFailed: "Could not calculate the route. Please try again.",
+    gpsUnsupported: "This browser does not support GPS location.",
+    gpsInvalid: "The GPS returned an invalid location. Please try again.",
+    gpsDenied: "Location permission was denied. Allow location access in your browser settings.",
+    gpsUnavailable: "Your location is currently unavailable. Check your device location settings and try again.",
+    gpsTimeout: "GPS took too long to respond. Try again somewhere with a clearer view of the sky.",
+    gpsFailed: "GPS could not get your location. Please try again.",
+    gpsStartFailed: "GPS could not be started. Check browser permissions and try again.",
+    soundSaveFailed: "Could not save this sound. Please try again.",
+    recordUnsupported: "Audio recording is not supported in this browser.",
+    recordFailed: "Could not start recording. Please allow microphone access and try again.",
+    soundDeleteFailed: "Could not delete this sound. Please try again.",
     footer: 'Drive safely. Let Dodan do the shouting.',
     names: [
       'Dodan',
@@ -270,6 +294,30 @@ const translations = {
     soundSettings: "RÉGLAGES SONORES",
     reportComing: "Le signalement sera ajouté à l'étape 4.",
     drivingComing: "Le mode conduite sera ajouté à l'étape 3.",
+    previewSound: "Écouter le son sélectionné",
+    language: "Langue",
+    min: "min",
+    routeReady: "Itinéraire prêt. Dodan surveillera les dangers de test signalés sur cet itinéraire et près de votre position GPS.",
+    routeStopped: "Suivi de l'itinéraire arrêté.",
+    routeUpdated: "Itinéraire mis à jour depuis votre position actuelle.",
+    routeUpdateFailed: "Impossible de mettre à jour l'itinéraire pour le moment. La détection GPS des dangers à proximité reste active.",
+    enterDestination: "Saisissez d'abord une destination.",
+    needGps: "Démarrez le suivi GPS et attendez la localisation avant de calculer un itinéraire.",
+    findingRoute: "Recherche de la destination et calcul de l'itinéraire...",
+    destinationNotFound: "Destination introuvable. Essayez d'ajouter la ville ou le gouvernorat.",
+    routeUnavailable: "Aucun itinéraire routier trouvé pour cette destination.",
+    routeFailed: "Impossible de calculer l'itinéraire. Veuillez réessayer.",
+    gpsUnsupported: "Ce navigateur ne prend pas en charge la géolocalisation GPS.",
+    gpsInvalid: "Le GPS a renvoyé une position invalide. Veuillez réessayer.",
+    gpsDenied: "L'autorisation de localisation a été refusée. Autorisez l'accès à la position dans les paramètres du navigateur.",
+    gpsUnavailable: "Votre position est actuellement indisponible. Vérifiez les paramètres de localisation de votre appareil.",
+    gpsTimeout: "Le GPS a mis trop de temps à répondre. Réessayez dans un endroit avec une meilleure visibilité du ciel.",
+    gpsFailed: "Le GPS n'a pas pu obtenir votre position. Veuillez réessayer.",
+    gpsStartFailed: "Impossible de démarrer le GPS. Vérifiez les autorisations du navigateur.",
+    soundSaveFailed: "Impossible d'enregistrer ce son. Veuillez réessayer.",
+    recordUnsupported: "L'enregistrement audio n'est pas pris en charge par ce navigateur.",
+    recordFailed: "Impossible de démarrer l'enregistrement. Autorisez l'accès au microphone puis réessayez.",
+    soundDeleteFailed: "Impossible de supprimer ce son. Veuillez réessayer.",
     footer: 'Conduisez prudemment. Dodan se charge du reste.',
     names: [
       'Dodan',
@@ -341,6 +389,30 @@ const translations = {
     soundSettings: "إعدادات الأصوات",
     reportComing: "ستُضاف ميزة الإبلاغ في المرحلة الرابعة.",
     drivingComing: "سيُضاف وضع القيادة في المرحلة الثالثة.",
+    previewSound: "معاينة الصوت المختار",
+    language: "اللغة",
+    min: "دقيقة",
+    routeReady: "المسار جاهز. سيتابع دودان أخطار الاختبار المسجّلة على هذا المسار وبالقرب من موقعك الحالي.",
+    routeStopped: "تم إيقاف متابعة المسار.",
+    routeUpdated: "تم تحديث المسار انطلاقًا من موقعك الحالي.",
+    routeUpdateFailed: "تعذّر تحديث المسار الآن. سيستمر التحقق من الأخطار القريبة عبر GPS.",
+    enterDestination: "أدخل الوجهة أولًا.",
+    needGps: "ابدأ تتبّع GPS وانتظر تحديد موقعك قبل حساب المسار.",
+    findingRoute: "جارٍ البحث عن الوجهة وحساب مسار القيادة...",
+    destinationNotFound: "لم يتم العثور على الوجهة. حاول إضافة المدينة أو الولاية.",
+    routeUnavailable: "لم يتم العثور على مسار للقيادة إلى هذه الوجهة.",
+    routeFailed: "تعذّر حساب المسار. حاول مجددًا.",
+    gpsUnsupported: "هذا المتصفح لا يدعم تحديد الموقع عبر GPS.",
+    gpsInvalid: "أعاد GPS موقعًا غير صالح. حاول مجددًا.",
+    gpsDenied: "تم رفض إذن تحديد الموقع. اسمح بالوصول إلى الموقع من إعدادات المتصفح.",
+    gpsUnavailable: "موقعك غير متاح حاليًا. تحقق من إعدادات الموقع في جهازك.",
+    gpsTimeout: "استغرق GPS وقتًا طويلًا للاستجابة. حاول في مكان تكون فيه السماء أكثر انكشافًا.",
+    gpsFailed: "تعذّر على GPS تحديد موقعك. حاول مجددًا.",
+    gpsStartFailed: "تعذّر تشغيل GPS. تحقق من أذونات المتصفح.",
+    soundSaveFailed: "تعذّر حفظ هذا الصوت. حاول مجددًا.",
+    recordUnsupported: "هذا المتصفح لا يدعم تسجيل الصوت.",
+    recordFailed: "تعذّر بدء التسجيل. اسمح باستخدام الميكروفون ثم حاول مجددًا.",
+    soundDeleteFailed: "تعذّر حذف هذا الصوت. حاول مجددًا.",
     footer: 'قد بأمان، ودع دودان يتولى التنبيهات.',
     names: ['دودان', 'حفرة', 'رادار', 'طريق مسدود', 'كرين', 'خطر'],
     sounds: {
@@ -816,16 +888,16 @@ function App() {
   const calculatePlannedRoute = async (destinationOverride?: string) => {
     const destinationText = (destinationOverride ?? destinationInput).trim();
     if (!destinationText) {
-      setRouteStatus('Enter a destination first.');
+      setRouteStatus(t.enterDestination);
       return;
     }
     if (!gpsPosition) {
-      setRouteStatus('Start GPS tracking and wait for a location fix before calculating a route.');
+      setRouteStatus(t.needGps);
       return;
     }
 
     setIsCalculatingRoute(true);
-    setRouteStatus('Finding the destination and calculating a driving route...');
+    setRouteStatus(t.findingRoute);
     try {
       const geocodeResponse = await fetch(
         `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(destinationText)}`,
@@ -853,7 +925,7 @@ function App() {
         duration: route.duration,
       });
       lastWarningLevelsRef.current = {};
-      setRouteStatus('Route ready. Dodan will monitor reported test hazards along this route and near your live position.');
+      setRouteStatus(t.routeReady);
     } catch (error) {
       setRouteStatus(error instanceof Error ? error.message : 'Could not calculate the route. Please try again.');
     } finally {
@@ -897,9 +969,9 @@ function App() {
             duration: route.duration,
           } : previous);
           lastWarningLevelsRef.current = {};
-          setRouteStatus('Route updated from your current location.');
+          setRouteStatus(t.routeUpdated);
         } catch {
-          setRouteStatus('Could not update the route right now. GPS hazard checks near your position remain active.');
+          setRouteStatus(t.routeUpdateFailed);
         } finally {
           rerouteInProgressRef.current = false;
         }
@@ -1076,7 +1148,7 @@ function App() {
           className="language"
           value={language}
           onChange={(e) => setLanguage(e.target.value as Language)}
-          aria-label="Language"
+          aria-label={t.language}
         >
           <option value="en">EN</option>
           <option value="fr">FR</option>
@@ -1088,25 +1160,7 @@ function App() {
         <div className="hero-tag">{t.heroTag}</div>
 
         <h1>
-          {language === 'ar' ? (
-            <span className="arabic-slogan">{t.subtitle}</span>
-          ) : (
-            <>
-              {language === 'fr' ? (
-                <>
-                  Votre route.
-                  <br />
-                  <span>Vos règles. Votre âne.</span>
-                </>
-              ) : (
-                <>
-                  Drive smart.
-                  <br />
-                  <span>Drive with Dodan.</span>
-                </>
-              )}
-            </>
-          )}
+          <span className={language === 'ar' ? 'arabic-slogan' : ''}>{t.subtitle}</span>
         </h1>
 
         {language === 'ar' ? null : <p>{t.subtitle}</p>}
@@ -1170,7 +1224,7 @@ function App() {
                   onClick={() =>
                     previewSound(sounds[hazard.id], volumes[hazard.id])
                   }
-                  aria-label="Preview selected sound"
+                  aria-label={t.previewSound}
                 >
                   ▶
                 </button>
@@ -1200,7 +1254,7 @@ function App() {
                   className="sound-upload-button"
                   onClick={() => fileInputRefs.current[hazard.id]?.click()}
                 >
-                  Upload
+                  {t.upload}
                 </button>
 
                 <button
@@ -1378,10 +1432,10 @@ function App() {
         {plannedRoute && (
           <>
             <p><strong>{t.destination}:</strong> {plannedRoute.destinationName}</p>
-            <p><strong>{t.routeDistance}</strong> {(plannedRoute.distance / 1000).toFixed(1)} km · <strong>{t.estimatedTime}</strong> {Math.round(plannedRoute.duration / 60)} min</p>
-            <p><strong>{t.hazardsFound}</strong> {routeHazards.length} (currently temporary test data only)</p>
-            <button type="button" className="maps-button" onClick={openPlannedRouteInMaps}>Open destination in Google Maps</button>
-            <button type="button" onClick={() => { setPlannedRoute(null); setRouteStatus('Route monitoring stopped.'); lastWarningLevelsRef.current = {}; }}>{t.clearRoute}</button>
+            <p><strong>{t.routeDistance}</strong> {(plannedRoute.distance / 1000).toFixed(1)} km · <strong>{t.estimatedTime}</strong> {Math.round(plannedRoute.duration / 60)} {t.min}</p>
+            <p><strong>{t.hazardsFound}</strong> {routeHazards.length} {t.testData}</p>
+            <button type="button" className="maps-button" onClick={openPlannedRouteInMaps}>{t.openMaps}</button>
+            <button type="button" onClick={() => { setPlannedRoute(null); setRouteStatus(t.routeStopped); lastWarningLevelsRef.current = {}; }}>{t.clearRoute}</button>
           </>
         )}
         <p className="maps-note">{t.routeNote}</p>
@@ -1414,7 +1468,7 @@ function App() {
         <p>{t.chooseDistance}</p>
 
         <button type="button" onClick={() => setSimulatedDistance(null)}>
-          Use real GPS distance
+          {t.realDistance}
         </button>
 
         <button type="button" onClick={() => setSimulatedDistance(150)}>
@@ -1438,7 +1492,7 @@ function App() {
         </button>
 
         {simulatedDistance !== null && (
-          <p>Simulated distance: {simulatedDistance} {t.metres}</p>
+          <p>{t.simulatedDistance} {simulatedDistance} {t.metres}</p>
         )}
       </section>
 
