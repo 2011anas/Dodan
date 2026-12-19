@@ -91,10 +91,16 @@ input {
 
 .hero h1 {
   font-family: 'Outfit', sans-serif;
-  font-size: clamp(35px, 5vw, 54px);
-  line-height: 1.05;
+  font-size: clamp(34px, 4.2vw, 48px);
+  line-height: 1.08;
   margin: 18px 0 10px;
-  letter-spacing: -1.5px;
+  letter-spacing: -1.2px;
+  max-width: min(720px, calc(100% - 205px));
+  overflow-wrap: normal;
+}
+
+.hero > p {
+  display: none;
 }
 
 .hero h1 span {
@@ -290,13 +296,15 @@ footer {
   }
 
   .hero h1 {
-    font-size: 37px;
+    font-size: clamp(27px, 5.4vw, 35px);
+    max-width: calc(100% - 72px);
+    letter-spacing: -0.7px;
   }
 
-   .road-decoration {
-    right: 12px;
-    top: 105px;
-    font-size: 65px;
+  .road-decoration {
+    right: 10px;
+    top: 18px;
+    font-size: 54px;
     opacity: 0.75;
   }
 
@@ -328,11 +336,14 @@ footer {
 .sign {
   width: 60px;
   height: 60px;
+  flex: 0 0 60px;
+  display: grid;
+  place-items: center;
   border: none;
-  border-radius: 10px;
+  border-radius: 14px;
   background: #f2f1e9;
   color: #d74735;
-  padding: 5px;
+  padding: 7px;
 }
 
 .hazard-drawing {
@@ -341,9 +352,19 @@ footer {
   display: block;
 }
 
+.sign-dodan {
+  color: #8d6a38;
+  background: #f4eddf;
+}
+
+.sign-hole {
+  color: #43515a;
+  background: #e9edf0;
+}
+
 .sign-radar {
-  color: #394e65;
-  background: #e9eef2;
+  color: #314f64;
+  background: #e4edf1;
 }
 
 .sign-sand {
@@ -352,7 +373,8 @@ footer {
 }
 
 .sign-impasse {
-  color: #d74735;
+  color: #bf4a3b;
+  background: #f7e8e5;
 }
 
 .sign-custom {
@@ -368,6 +390,12 @@ footer {
 .app[dir='rtl'] .road-decoration {
   right: auto;
   left: 65px;
+}
+
+.app[dir='rtl'] .hero h1 {
+  max-width: min(720px, calc(100% - 205px));
+  margin-left: auto;
+  margin-right: 0;
 }
 
 .app[dir='rtl'] .arabic-slogan {
@@ -395,10 +423,14 @@ footer {
 
 @media (max-width: 700px) {
    .app[dir='rtl'] .road-decoration {
-    left: 12px;
+    left: 10px;
     right: auto;
-    top: 105px;
-    font-size: 65px;
+    top: 18px;
+    font-size: 54px;
+  }
+
+  .app[dir='rtl'] .hero h1 {
+    max-width: calc(100% - 72px);
   }
 
   .app[dir='rtl'] .arabic-slogan {
@@ -406,13 +438,13 @@ footer {
   }
 }
 .hazard-image {
-  width: 150%;
-  max-width: 180px;
-  height: 120px;
-  object-fit: contain;
+  display: none;
+}
+
+.hazard-drawing {
+  width: 100%;
+  height: 100%;
   display: block;
-  position: relative;
-  top: -35px;
 }
 .sound-control {
   display: flex;
