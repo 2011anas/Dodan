@@ -678,7 +678,7 @@ function App() {
     } catch (error) {
       URL.revokeObjectURL(newSound.url);
       console.error('Could not save sound:', error);
-      alert('Could not save this sound. Please try again.');
+      alert(t.soundSaveFailed);
     }
   };
 
@@ -698,7 +698,7 @@ function App() {
       typeof MediaRecorder === 'undefined'
     ) {
       recordingStartingRef.current = false;
-      alert('Audio recording is not supported in this browser.');
+      alert(t.recordUnsupported);
       return;
     }
 
@@ -771,7 +771,7 @@ function App() {
       console.error('Audio recording failed:', error);
 
       alert(
-        'Could not start recording. Please allow microphone access and try again.'
+        t.recordFailed
       );
     }
   };
@@ -816,13 +816,13 @@ function App() {
       }
     } catch (error) {
       console.error('Could not delete sound:', error);
-      alert('Could not delete this sound. Please try again.');
+      alert(t.soundDeleteFailed);
     }
   };
 
   const startGpsTracking = () => {
     if (!navigator.geolocation) {
-      setGpsError('This browser does not support GPS location.');
+      setGpsError(t.gpsUnsupported);
       setIsGpsTracking(false);
       return;
     }
@@ -844,7 +844,7 @@ function App() {
             !Number.isFinite(longitude) ||
             !Number.isFinite(accuracy)
           ) {
-            setGpsError('The GPS returned an invalid location. Please try again.');
+            setGpsError(t.gpsInvalid);
             return;
           }
 
@@ -853,13 +853,13 @@ function App() {
         },
         (error) => {
           const messages: Record<number, string> = {
-            1: 'Location permission was denied. Allow location access in your browser settings.',
-            2: 'Your location is currently unavailable. Check your device location settings and try again.',
-            3: 'GPS took too long to respond. Try again somewhere with a clearer view of the sky.',
+            1: t.gpsDenied,
+            2: t.gpsUnavailable,
+            3: t.gpsTimeout,
           };
 
           setGpsError(
-            messages[error.code] || 'GPS could not get your location. Please try again.'
+            messages[error.code] || t.gpsFailed
           );
           setIsGpsTracking(false);
 
@@ -879,7 +879,7 @@ function App() {
       setIsGpsTracking(true);
     } catch (error) {
       console.error('Could not start GPS tracking:', error);
-      setGpsError('GPS could not be started. Check browser permissions and try again.');
+      setGpsError(t.gpsStartFailed);
       setIsGpsTracking(false);
     }
   };
@@ -905,7 +905,7 @@ function App() {
       );
       if (!geocodeResponse.ok) throw new Error('The destination search service is unavailable.');
       const places = (await geocodeResponse.json()) as { lat: string; lon: string; display_name: string }[];
-      if (!places.length) throw new Error('Destination not found. Try a nearby town, street, or landmark.');
+      if (!places.length) throw new Error(t.destinationNotFound);
 
       const destination: RoutePoint = [Number(places[0].lon), Number(places[0].lat)];
       const origin: RoutePoint = [gpsPosition.coords.longitude, gpsPosition.coords.latitude];
@@ -915,7 +915,7 @@ function App() {
       if (!routeResponse.ok) throw new Error('The routing service is unavailable.');
       const routeData = await routeResponse.json();
       const route = routeData.routes?.[0];
-      if (!route?.geometry?.coordinates?.length) throw new Error('No driving route was found for that destination.');
+      if (!route?.geometry?.coordinates?.length) throw new Error(t.routeUnavailable);
 
       setPlannedRoute({
         destinationName: places[0].display_name,
@@ -1165,7 +1165,7 @@ function App() {
 
         {language === 'ar' ? null : <p>{t.subtitle}</p>}
 
-        <div className="road-decoration" aria-hidden="true">⚠</div>
+        <div className="road-decoration" aria-hidden="true">🛣️</div>
       </section>
 
       <section className="settings">
