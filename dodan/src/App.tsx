@@ -1722,7 +1722,6 @@ function App() {
           className="start-button"
           onClick={() => {
             if (!isGpsTracking) startGpsTracking();
-            previewSound(sounds.dodan, volumes.dodan);
             setWarningAudioUnlocked(true);
             lastWarningLevelsRef.current = {};
           }}
