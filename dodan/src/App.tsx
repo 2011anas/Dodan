@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import './App.css';
+import AuthPanel from './AuthPanel';
 import beep1 from './sounds/beep1.mp3';
 import beep2 from './sounds/beep2.mp3';
 import beep3 from './sounds/beep3.mp3';
@@ -1395,16 +1396,19 @@ function App() {
           </span>
         </a>
 
-        <select
-          className="language"
-          value={language}
-          onChange={(e) => setLanguage(e.target.value as Language)}
-          aria-label={t.language}
-        >
-          <option value="en">EN</option>
-          <option value="fr">FR</option>
-          <option value="ar">عربي</option>
-        </select>
+        <div className="topbar-controls">
+          <AuthPanel language={language} />
+          <select
+            className="language"
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as Language)}
+            aria-label={t.language}
+          >
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+            <option value="ar">عربي</option>
+          </select>
+        </div>
       </header>
 
       <section className="hero">
