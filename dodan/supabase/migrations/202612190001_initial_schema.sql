@@ -182,12 +182,6 @@ create policy "Profiles are visible to authenticated users"
   to authenticated
   using (true);
 
-create policy "Users can update their own profile"
-  on public.profiles for update
-  to authenticated
-  using (id = (select auth.uid()))
-  with check (id = (select auth.uid()));
-
 create policy "Authenticated users can read active hazards"
   on public.hazards for select
   to authenticated
