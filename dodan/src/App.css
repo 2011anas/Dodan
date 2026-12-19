@@ -927,3 +927,85 @@ footer {
   .language { padding: 8px 9px; }
   .auth-panel > summary { max-width: 120px; }
 }
+
+
+/* Mobile-safe account panel */
+@media (max-width: 600px) {
+  .auth-panel[open] .auth-popover {
+    position: fixed;
+    top: max(76px, env(safe-area-inset-top) + 64px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 92px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 1000;
+  }
+  .auth-panel[dir='rtl'][open] .auth-popover {
+    left: 12px;
+    right: 12px;
+  }
+  .auth-form input {
+    font-size: 16px;
+  }
+}
+
+/* Google and Apple sign-in options */
+.auth-social {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.auth-social-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #deded7;
+  border-radius: 8px;
+  background: #fff;
+  color: #303b30;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auth-social-button:hover {
+  background: #f7f7f2;
+}
+.auth-social-button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+.google-mark {
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: #4285f4;
+}
+.apple-mark {
+  color: #111;
+  font-size: 17px;
+  line-height: 1;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 13px 0;
+  color: #92958b;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e9e9e2;
+}
