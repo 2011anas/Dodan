@@ -1040,6 +1040,35 @@ function App() {
         )}
       </section>
 
+      <section className="gps-section maps-section">
+        <h2>GOOGLE MAPS</h2>
+
+        <p>
+          Connect your current GPS position to Google Maps and test a route to
+          Dodan's temporary test hazard.
+        </p>
+
+        {gpsPosition ? (
+          <a
+            className="maps-button"
+            href={`https://www.google.com/maps/dir/?api=1&origin=${gpsPosition.coords.latitude},${gpsPosition.coords.longitude}&destination=${roadHazards[0].latitude},${roadHazards[0].longitude}&travelmode=driving`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open route in Google Maps
+          </a>
+        ) : (
+          <p className="maps-hint">
+            Start GPS tracking above first. Your location will be used only when
+            you click the button.
+          </p>
+        )}
+
+        <p className="maps-note">
+          The destination is test data in Sfax, not a verified road hazard.
+        </p>
+      </section>
+
       <section className="gps-section">
         <h2>WARNING TEST SIMULATOR</h2>
 
