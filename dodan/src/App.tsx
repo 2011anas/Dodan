@@ -287,6 +287,8 @@ function App() {
     null
   );
 
+  const [warningAudioUnlocked, setWarningAudioUnlocked] = useState(false);
+
   const lastWarningLevelsRef = useRef<Record<string, number>>({});
 
   const activeDistances = roadHazards.map((hazard) => ({
@@ -717,8 +719,10 @@ function App() {
     setHazardDistances(distances);
   }, [gpsPosition]);
 
-  // Warn about the nearest hazard that needs a new warning.
+  // Automatic warnings start only after the user enables audio with a button.
   useEffect(() => {
+    if (!warningAudioUnlocked) return;
+
     const candidates = activeDistances
       .filter(
         (item): item is { hazard: RoadHazard; distance: number } =>
@@ -743,6 +747,7 @@ function App() {
     sounds,
     volumes,
     customSounds,
+    warningAudioUnlocked,
   ]);
 
   // Reset each hazard's warning levels after moving beyond 120 metres.
@@ -1071,6 +1076,28 @@ function App() {
 
       <section className="gps-section">
         <h2>WARNING TEST SIMULATOR</h2>
+
+        <p>
+          Enable sound once before testing. Browsers may block automatic audio
+          until you interact with the page.
+        </p>
+
+        <button
+          type="button"
+          onClick={() => {
+            previewSound(sounds.dodan, volumes.dodan);
+            setWarningAudioUnlocked(true);
+            lastWarningLevelsRef.current = {};
+          }}
+        >
+          {warningAudioUnlocked ? 'Warning sounds enabled' : 'Enable automatic warning sounds'}
+        </button>
+
+        <p>
+          {warningAudioUnlocked
+            ? 'Automatic warning sounds are enabled. The test hazard uses your Dodan sound setting.'
+            : 'Automatic warning sounds are currently disabled.'}
+        </p>
 
         <p>Choose a simulated distance:</p>
 
