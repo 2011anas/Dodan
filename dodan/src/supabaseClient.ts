@@ -84,7 +84,7 @@ const OAUTH_VERIFIER_KEY = 'dodan-oauth-code-verifier';
 function base64Url(bytes: Uint8Array): string {
   let binary = '';
   bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
-  return btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
 export async function signInWithOAuth(provider: 'google' | 'apple'): Promise<void> {
