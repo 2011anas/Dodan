@@ -607,6 +607,7 @@ function App() {
   const [warningAudioUnlocked, setWarningAudioUnlocked] = useState(false);
 
   const lastWarningLevelsRef = useRef<Record<string, number>>({});
+  const pendingWarningLevelsRef = useRef<Record<string, number>>({});
 
   const [destinationInput, setDestinationInput] = useState('');
   const [plannedRoute, setPlannedRoute] = useState<PlannedRoute | null>(null);
@@ -1085,7 +1086,7 @@ function App() {
 
   const t = translations[language];
 
-  const previewSound = (sound: SoundId, volume: number) => {
+  const previewSound = (sound: SoundId, volume: number): Promise<boolean> => {
     const customSound = Object.values(customSounds)
       .flat()
       .find((item) => item.id === sound);
@@ -1093,7 +1094,7 @@ function App() {
     const soundIndex = Number(sound.replace('sound', '')) - 1;
     const soundUrl = customSound?.url || soundFiles[soundIndex];
 
-    if (!soundUrl || volume <= 0) return;
+    if (!soundUrl || volume <= 0) return Promise.resolve(false);
 
     if (previewAudioRef.current) {
       previewAudioRef.current.pause();
@@ -1110,30 +1111,43 @@ function App() {
       }
     });
 
-    void audio.play().catch((error) => {
-      if (previewAudioRef.current === audio) {
-        previewAudioRef.current = null;
-      }
+    return audio.play().then(
+      () => true,
+      (error) => {
+        if (previewAudioRef.current === audio) {
+          previewAudioRef.current = null;
+        }
 
-      console.error('Audio playback failed:', error);
-    });
+        console.error('Audio playback failed:', error);
+        return false;
+      }
+    );
   };
 
-  const triggerHazardWarning = (hazard: RoadHazard, warningLevel: number) => {
+  const triggerHazardWarning = async (hazard: RoadHazard, warningLevel: number) => {
     const previousLevel = lastWarningLevelsRef.current[hazard.id] || 0;
+    const pendingLevel = pendingWarningLevelsRef.current[hazard.id] || 0;
 
-    if (warningLevel <= previousLevel) return;
+    if (warningLevel <= previousLevel || warningLevel <= pendingLevel) return;
 
     const hazardSettings = hazards.find((item) => item.id === hazard.type);
 
     if (!hazardSettings) return;
 
-    lastWarningLevelsRef.current[hazard.id] = warningLevel;
+    pendingWarningLevelsRef.current[hazard.id] = warningLevel;
 
-    previewSound(
+    const played = await previewSound(
       sounds[hazardSettings.id],
       volumes[hazardSettings.id]
     );
+
+    if (played) {
+      lastWarningLevelsRef.current[hazard.id] = warningLevel;
+    }
+
+    if (pendingWarningLevelsRef.current[hazard.id] === warningLevel) {
+      delete pendingWarningLevelsRef.current[hazard.id];
+    }
   };
 
   // Calculate the distance to every road hazard.
@@ -1184,7 +1198,7 @@ function App() {
       const previousLevel = lastWarningLevelsRef.current[item.hazard.id] || 0;
 
       if (warningLevel > previousLevel) {
-        triggerHazardWarning(item.hazard, warningLevel);
+        void triggerHazardWarning(item.hazard, warningLevel);
         break;
       }
     }
