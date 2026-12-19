@@ -146,6 +146,38 @@ export async function signOut(session: AuthSession | null): Promise<void> {
 }
 
 export async function restoreSession(): Promise<AuthSession | null> {
+  const callbackUrl = new URL(window.location.href);
+  const authCode = callbackUrl.searchParams.get('code');
+  const oauthError = callbackUrl.searchParams.get('error_description') || callbackUrl.searchParams.get('error');
+
+  if (authCode) {
+    const verifier = localStorage.getItem(OAUTH_VERIFIER_KEY);
+    callbackUrl.searchParams.delete('code');
+    window.history.replaceState({}, document.title, callbackUrl.pathname + callbackUrl.search + callbackUrl.hash);
+    if (!verifier) throw new Error('The sign-in session expired. Please try again.');
+    try {
+      const result = await authRequest('token?grant_type=pkce', {
+        auth_code: authCode,
+        code_verifier: verifier,
+      });
+      localStorage.removeItem(OAUTH_VERIFIER_KEY);
+      const oauthSession = toSession(result);
+      if (!oauthSession) throw new Error('Supabase did not return a valid session.');
+      saveSession(oauthSession);
+      return oauthSession;
+    } catch (reason) {
+      localStorage.removeItem(OAUTH_VERIFIER_KEY);
+      throw reason;
+    }
+  }
+
+  if (oauthError) {
+    callbackUrl.searchParams.delete('error');
+    callbackUrl.searchParams.delete('error_description');
+    window.history.replaceState({}, document.title, callbackUrl.pathname + callbackUrl.search + callbackUrl.hash);
+    throw new Error(oauthError);
+  }
+
   const saved = localStorage.getItem(SESSION_STORAGE_KEY);
   if (!saved) return null;
 
