@@ -174,6 +174,7 @@ const translations = {
     testData: "(currently temporary test data only)",
     openMaps: "Open destination in Google Maps",
     clearRoute: "Clear route",
+    useDestinationAsTestHazard: "Use destination as test hazard",
     routeNote: "Route services: OpenStreetMap search and OSRM routing. Public demo services have usage limits. Dodan does not read Google Maps' live route; it independently calculates and monitors its own route.",
     simulatorTitle: "WARNING TEST SIMULATOR",
     simulatorDescription: "Enable sound once before testing. Browsers may block automatic audio until you interact with the page.",
@@ -274,6 +275,7 @@ const translations = {
     testData: "(données de test temporaires uniquement)",
     openMaps: "Ouvrir la destination dans Google Maps",
     clearRoute: "Effacer l'itinéraire",
+    useDestinationAsTestHazard: "Utiliser la destination comme danger de test",
     routeNote: "Services d'itinéraire : recherche OpenStreetMap et calcul OSRM. Les services publics de démonstration ont des limites d'utilisation. Dodan ne lit pas l'itinéraire en direct de Google Maps ; il calcule et suit son propre itinéraire.",
     simulatorTitle: "SIMULATEUR D'ALERTES",
     simulatorDescription: "Activez le son une fois avant le test. Le navigateur peut bloquer la lecture automatique jusqu'à votre première interaction avec la page.",
@@ -374,6 +376,7 @@ const translations = {
     testData: "(بيانات تجريبية مؤقتة فقط)",
     openMaps: "افتح الوجهة في خرائط Google",
     clearRoute: "إلغاء المسار",
+    useDestinationAsTestHazard: "استخدم الوجهة كخطر تجريبي",
     routeNote: "خدمات المسار: البحث عبر OpenStreetMap وحساب المسار عبر OSRM. للخدمات التجريبية العامة حدود في الاستخدام. لا يقرأ دودان المسار المباشر من خرائط Google، بل يحسب مساره ويتابعه بشكل مستقل.",
     simulatorTitle: "محاكي اختبار التنبيهات",
     simulatorDescription: "فعّل الصوت مرة واحدة قبل الاختبار. قد يمنع المتصفح التشغيل التلقائي للصوت حتى تتفاعل مع الصفحة.",
@@ -611,12 +614,15 @@ function App() {
 
   const [destinationInput, setDestinationInput] = useState('');
   const [plannedRoute, setPlannedRoute] = useState<PlannedRoute | null>(null);
+  const [destinationTestHazard, setDestinationTestHazard] = useState<RoadHazard | null>(null);
   const [routeStatus, setRouteStatus] = useState('');
   const [isCalculatingRoute, setIsCalculatingRoute] = useState(false);
   const rerouteInProgressRef = useRef(false);
   const lastRerouteAtRef = useRef(0);
 
-  const routeHazards = plannedRoute
+  const routeHazards = destinationTestHazard
+    ? [destinationTestHazard]
+    : plannedRoute
     ? roadHazards.filter((hazard) => {
         const isAlongPlannedRoute =
           distanceToRoute(hazard.latitude, hazard.longitude, plannedRoute.coordinates) <= 45;
@@ -1008,6 +1014,20 @@ function App() {
     }
   };
 
+  const useDestinationAsTestHazard = () => {
+    if (!plannedRoute) return;
+
+    setDestinationTestHazard({
+      id: "test-destination",
+      type: "dodan",
+      latitude: plannedRoute.destination[1],
+      longitude: plannedRoute.destination[0],
+    });
+    setSimulatedDistance(null);
+    lastWarningLevelsRef.current = {};
+    pendingWarningLevelsRef.current = {};
+  };
+
   const openPlannedRouteInMaps = () => {
     if (!plannedRoute || !gpsPosition) return;
     const url = `https://www.google.com/maps/dir/?api=1&origin=${gpsPosition.coords.latitude},${gpsPosition.coords.longitude}&destination=${plannedRoute.destination[1]},${plannedRoute.destination[0]}&travelmode=driving`;
@@ -1160,7 +1180,7 @@ function App() {
 
     const distances: Record<string, number> = {};
 
-    for (const hazard of roadHazards) {
+    for (const hazard of (destinationTestHazard ? [destinationTestHazard] : roadHazards)) {
       distances[hazard.id] = calculateDistance(
         gpsPosition.coords.latitude,
         gpsPosition.coords.longitude,
@@ -1170,7 +1190,7 @@ function App() {
     }
 
     setHazardDistances(distances);
-  }, [gpsPosition]);
+  }, [gpsPosition, destinationTestHazard]);
 
   // Automatic GPS warnings require a reasonably accurate location fix.
   // The simulator remains available without GPS for controlled testing.
@@ -1523,7 +1543,8 @@ function App() {
             <p><strong>{t.routeDistance}</strong> {(plannedRoute.distance / 1000).toFixed(1)} km · <strong>{t.estimatedTime}</strong> {Math.round(plannedRoute.duration / 60)} {t.min}</p>
             <p><strong>{t.hazardsFound}</strong> {routeHazards.length} {t.testData}</p>
             <button type="button" className="maps-button" onClick={openPlannedRouteInMaps}>{t.openMaps}</button>
-            <button type="button" onClick={() => { setPlannedRoute(null); setRouteStatus(t.routeStopped); lastWarningLevelsRef.current = {}; }}>{t.clearRoute}</button>
+            <button type="button" onClick={useDestinationAsTestHazard}>{t.useDestinationAsTestHazard}</button>
+            <button type="button" onClick={() => { setPlannedRoute(null); setDestinationTestHazard(null); setRouteStatus(t.routeStopped); lastWarningLevelsRef.current = {}; pendingWarningLevelsRef.current = {}; }}>{t.clearRoute}</button>
           </>
         )}
         <p className="maps-note">{t.routeNote}</p>
