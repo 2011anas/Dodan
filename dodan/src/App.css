@@ -570,3 +570,41 @@ footer {
   justify-content: center;
   white-space: nowrap;
 }
+
+/* Google Maps test integration */
+.maps-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.maps-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 18px;
+  border-radius: 9px;
+  background: #d9e75a;
+  color: #273128;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.maps-button:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+.maps-hint,
+.maps-note {
+  color: #777b70;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.maps-note {
+  margin: 0;
+}
