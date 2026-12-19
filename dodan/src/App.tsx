@@ -150,9 +150,8 @@ const translations = {
     heroTag: "TUNISIAN ROAD SAFETY COMPANION",
     eyebrow: "01 / PERSONALIZE",
     gpsTitle: "GPS LOCATION",
-    gpsDescription: "This checks your device's live location. The hazard coordinates below are still test data, not verified road reports.",
+    gpsDescription: "GPS tracking starts automatically when you press START MONITORING. The coordinates below show your live device location.",
     stopGps: "Stop GPS tracking",
-    startGps: "Start GPS tracking",
     latitude: "Latitude",
     longitude: "Longitude",
     accuracy: "GPS accuracy",
@@ -212,7 +211,7 @@ const translations = {
     routeUpdated: "Route updated from your current location.",
     routeUpdateFailed: "Could not update the route right now. GPS hazard checks near your position remain active.",
     enterDestination: "Enter a destination first.",
-    needGps: "Start GPS tracking and wait for a location fix before calculating a route.",
+    needGps: "Press START MONITORING and wait for a location fix before calculating a route.",
     findingRoute: "Finding the destination and calculating a driving route...",
     destinationNotFound: "Destination not found. Try adding the city or governorate.",
     routeUnavailable: "No driving route was found for this destination.",
@@ -261,9 +260,8 @@ const translations = {
     heroTag: "VOTRE COMPAGNON DE SÉCURITÉ ROUTIÈRE",
     eyebrow: "01 / PERSONNALISATION",
     gpsTitle: "POSITION GPS",
-    gpsDescription: "Cette fonction vérifie la position GPS de votre appareil. Les coordonnées des dangers ci-dessous sont encore des données de test, et non des signalements vérifiés.",
+    gpsDescription: "Le suivi GPS démarre automatiquement lorsque vous appuyez sur DÉMARRER LA SURVEILLANCE. Les coordonnées ci-dessous indiquent votre position en direct.",
     stopGps: "Arrêter le suivi GPS",
-    startGps: "Démarrer le suivi GPS",
     latitude: "Latitude",
     longitude: "Longitude",
     accuracy: "Précision GPS",
@@ -323,7 +321,7 @@ const translations = {
     routeUpdated: "Itinéraire mis à jour depuis votre position actuelle.",
     routeUpdateFailed: "Impossible de mettre à jour l'itinéraire pour le moment. La détection GPS des dangers à proximité reste active.",
     enterDestination: "Saisissez d'abord une destination.",
-    needGps: "Démarrez le suivi GPS et attendez la localisation avant de calculer un itinéraire.",
+    needGps: "Appuyez sur DÉMARRER LA SURVEILLANCE et attendez votre position avant de calculer un itinéraire.",
     findingRoute: "Recherche de la destination et calcul de l'itinéraire...",
     destinationNotFound: "Destination introuvable. Essayez d'ajouter la ville ou le gouvernorat.",
     routeUnavailable: "Aucun itinéraire routier trouvé pour cette destination.",
@@ -372,9 +370,8 @@ const translations = {
     heroTag: "رفيقك للسلامة على الطرقات في تونس",
     eyebrow: "01 / التخصيص",
     gpsTitle: "الموقع عبر GPS",
-    gpsDescription: "يتحقق هذا القسم من موقع جهازك المباشر. إحداثيات الأخطار أدناه تجريبية وليست بلاغات مؤكدة.",
+    gpsDescription: "يبدأ تتبّع GPS تلقائيًا عند الضغط على زر بدء المراقبة. تعرض الإحداثيات أدناه موقع جهازك المباشر.",
     stopGps: "إيقاف تتبّع GPS",
-    startGps: "بدء تتبّع GPS",
     latitude: "خط العرض",
     longitude: "خط الطول",
     accuracy: "دقة GPS",
@@ -434,7 +431,7 @@ const translations = {
     routeUpdated: "تم تحديث المسار انطلاقًا من موقعك الحالي.",
     routeUpdateFailed: "تعذّر تحديث المسار الآن. سيستمر التحقق من الأخطار القريبة عبر GPS.",
     enterDestination: "أدخل الوجهة أولًا.",
-    needGps: "ابدأ تتبّع GPS وانتظر تحديد موقعك قبل حساب المسار.",
+    needGps: "اضغط على زر بدء المراقبة وانتظر تحديد موقعك قبل حساب المسار.",
     findingRoute: "جارٍ البحث عن الوجهة وحساب مسار القيادة...",
     destinationNotFound: "لم يتم العثور على الوجهة. حاول إضافة المدينة أو الولاية.",
     routeUnavailable: "لم يتم العثور على مسار للقيادة إلى هذه الوجهة.",
@@ -1585,12 +1582,11 @@ function App() {
           {t.gpsDescription}
         </p>
 
-        <button
-          type="button"
-          onClick={isGpsTracking ? stopGpsTracking : startGpsTracking}
-        >
-          {isGpsTracking ? t.stopGps : t.startGps}
-        </button>
+        {isGpsTracking && (
+          <button type="button" onClick={stopGpsTracking}>
+            {t.stopGps}
+          </button>
+        )}
 
         {isGpsTracking && gpsPosition && (
           <p>
@@ -1644,9 +1640,6 @@ function App() {
           }}
           placeholder={t.destinationPlaceholder}
         />
-        {!isGpsTracking && (
-          <button type="button" onClick={startGpsTracking}>{t.startGps}</button>
-        )}
         <button type="button" onClick={() => void calculatePlannedRoute()} disabled={isCalculatingRoute || !gpsPosition}>
           {isCalculatingRoute ? t.calculating : t.calculateRoute}
         </button>
