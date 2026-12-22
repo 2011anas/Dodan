@@ -362,25 +362,9 @@ footer {
   background: #e9edf0;
 }
 
-.sign-radar {
-  color: #314f64;
-  background: #e4edf1;
-}
 
-.sign-sand {
-  color: #a17b3f;
-  background: #f5eddd;
-}
 
-.sign-impasse {
-  color: #bf4a3b;
-  background: #f7e8e5;
-}
 
-.sign-custom {
-  color: #d74735;
-  background: #fff0e9;
-}
 
 /* Arabic typography */
 .app[dir='rtl'],
