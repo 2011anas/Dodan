@@ -1398,6 +1398,7 @@ function App() {
 
         <div className="topbar-controls">
           <AuthPanel language={language} />
+          {session && <span className="reputation-chip">{t.reputation}: {communityProfiles.find((profile) => profile.id === session.user.id)?.reputation ?? 0}</span>}
           <select
             className="language"
             value={language}
