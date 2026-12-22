@@ -141,25 +141,10 @@ const translations = {
     latitude: "Latitude",
     longitude: "Longitude",
     accuracy: "GPS accuracy",
+    audioOnlyMonitoring: "Monitoring is active. Dodan alerts you with sound only.",
     waiting: "Waiting for your location...",
     accuracyWarning: "GPS accuracy is currently too low for reliable warnings. Waiting until accuracy is within",
-    distanceHazard: "Distance to the nearest reported hazard:",
-    secondZone: "Second warning zone: 50 metres!",
-    firstZone: "First warning zone: 100 metres!",
-    noZone: "No warning zone reached.",
-    routeTitle: "ROUTE MONITORING",
-    routeDescription: "Enter a destination. Dodan checks community-reported Dodans and holes along the route. You can still navigate with Google Maps.",
-    destination: "Destination",
-    destinationPlaceholder: "e.g. Sfax city centre",
-    calculating: "Calculating route...",
-    calculateRoute: "Calculate and monitor route",
-    routeDistance: "Route distance:",
-    estimatedTime: "Estimated time:",
-    hazardsFound: "Hazards found along route:",
     testData: "(community reports)",
-    openMaps: "Open destination in Google Maps",
-    clearRoute: "Clear route",
-    routeNote: "Route services: OpenStreetMap search and OSRM routing. Public demo services have usage limits. Dodan does not read Google Maps' live route; it independently calculates and monitors its own route.",
     enableSounds: "Enable automatic warning sounds",
     soundsEnabled: "Warning sounds enabled",
     soundsEnabledText: "Automatic warning sounds are enabled. Warnings use each hazard's selected sound.",
@@ -213,16 +198,6 @@ const translations = {
     previewSound: "Preview selected sound",
     language: "Language",
     min: "min",
-    routeReady: "Route ready. Dodan will monitor community-reported hazards along this route and near your location.",
-    routeStopped: "Route monitoring stopped.",
-    routeUpdated: "Route updated from your current location.",
-    routeUpdateFailed: "Could not update the route right now. GPS hazard checks near your position remain active.",
-    enterDestination: "Enter a destination first.",
-    needGps: "Press START MONITORING and wait for a location fix before calculating a route.",
-    findingRoute: "Finding the destination and calculating a driving route...",
-    destinationNotFound: "Destination not found. Try adding the city or governorate.",
-    routeUnavailable: "No driving route was found for this destination.",
-    routeFailed: "Could not calculate the route. Please try again.",
     gpsUnsupported: "This browser does not support GPS location.",
     gpsInvalid: "The GPS returned an invalid location. Please try again.",
     gpsDenied: "Location permission was denied. Allow location access in your browser settings.",
@@ -234,11 +209,6 @@ const translations = {
     recordUnsupported: "Audio recording is not supported in this browser.",
     recordFailed: "Could not start recording. Please allow microphone access and try again.",
     soundDeleteFailed: "Could not delete this sound. Please try again.",
-    rerouting: "You appear to have left the planned route. Updating it from your current GPS position...",
-    routingUnavailable: "The routing service is unavailable.",
-    searchUnavailable: "The destination search service is unavailable.",
-    rerouteUnavailable: "The rerouting service is unavailable.",
-    noAlternativeRoute: "No alternative route was found.",
     footer: 'Drive safely. Let Dodan handle the alerts.',
     names: ['Dodan', 'Hole'],
     sounds: {
@@ -263,25 +233,10 @@ const translations = {
     latitude: "Latitude",
     longitude: "Longitude",
     accuracy: "Précision GPS",
+    audioOnlyMonitoring: "La surveillance est active. Dodan vous avertit uniquement par le son.",
     waiting: "En attente de votre position...",
     accuracyWarning: "La précision GPS est actuellement insuffisante pour des alertes fiables. Attente d'une précision inférieure ou égale à",
-    distanceHazard: "Distance jusqu'au danger signalé le plus proche :",
-    secondZone: "Deuxième zone d'alerte : 50 mètres !",
-    firstZone: "Première zone d'alerte : 100 mètres !",
-    noZone: "Aucune zone d'alerte atteinte.",
-    routeTitle: "SUIVI DE L'ITINÉRAIRE",
-    routeDescription: "Saisissez une destination. Dodan vérifie les dos-d'âne et les nids-de-poule signalés par la communauté sur l'itinéraire. Vous pouvez toujours naviguer avec Google Maps.",
-    destination: "Destination",
-    destinationPlaceholder: "Ex. : centre-ville de Sfax",
-    calculating: "Calcul de l'itinéraire...",
-    calculateRoute: "Calculer et suivre l'itinéraire",
-    routeDistance: "Distance de l'itinéraire :",
-    estimatedTime: "Durée estimée :",
-    hazardsFound: "Dangers détectés sur l'itinéraire :",
     testData: "(signalements de la communauté)",
-    openMaps: "Ouvrir la destination dans Google Maps",
-    clearRoute: "Effacer l'itinéraire",
-    routeNote: "Services d'itinéraire : recherche OpenStreetMap et calcul OSRM. Les services publics de démonstration ont des limites d'utilisation. Dodan ne lit pas l'itinéraire en direct de Google Maps ; il calcule et suit son propre itinéraire.",
     enableSounds: "Activer les alertes sonores automatiques",
     soundsEnabled: "Alertes sonores activées",
     soundsEnabledText: "Les alertes sonores automatiques sont activées. Chaque danger utilise le son sélectionné.",
@@ -335,16 +290,6 @@ const translations = {
     previewSound: "Écouter le son sélectionné",
     language: "Langue",
     min: "min",
-    routeReady: "Itinéraire prêt. Dodan surveillera les dangers signalés par la communauté sur cet itinéraire et près de votre position GPS.",
-    routeStopped: "Suivi de l'itinéraire arrêté.",
-    routeUpdated: "Itinéraire mis à jour depuis votre position actuelle.",
-    routeUpdateFailed: "Impossible de mettre à jour l'itinéraire pour le moment. La détection GPS des dangers à proximité reste active.",
-    enterDestination: "Saisissez d'abord une destination.",
-    needGps: "Appuyez sur DÉMARRER LA SURVEILLANCE et attendez votre position avant de calculer un itinéraire.",
-    findingRoute: "Recherche de la destination et calcul de l'itinéraire...",
-    destinationNotFound: "Destination introuvable. Essayez d'ajouter la ville ou le gouvernorat.",
-    routeUnavailable: "Aucun itinéraire routier trouvé pour cette destination.",
-    routeFailed: "Impossible de calculer l'itinéraire. Veuillez réessayer.",
     gpsUnsupported: "Ce navigateur ne prend pas en charge la géolocalisation GPS.",
     gpsInvalid: "Le GPS a renvoyé une position invalide. Veuillez réessayer.",
     gpsDenied: "L'autorisation de localisation a été refusée. Autorisez l'accès à la position dans les paramètres du navigateur.",
@@ -356,11 +301,6 @@ const translations = {
     recordUnsupported: "L'enregistrement audio n'est pas pris en charge par ce navigateur.",
     recordFailed: "Impossible de démarrer l'enregistrement. Autorisez l'accès au microphone puis réessayez.",
     soundDeleteFailed: "Impossible de supprimer ce son. Veuillez réessayer.",
-    rerouting: "Vous semblez avoir quitté l'itinéraire prévu. Mise à jour depuis votre position GPS actuelle...",
-    routingUnavailable: "Le service de calcul d'itinéraire est indisponible.",
-    searchUnavailable: "Le service de recherche de destinations est indisponible.",
-    rerouteUnavailable: "Le service de recalcul d'itinéraire est indisponible.",
-    noAlternativeRoute: "Aucun autre itinéraire n'a été trouvé.",
     footer: 'Conduisez prudemment. Dodan se charge du reste.',
     names: ['Dodan', 'Trou'],
     sounds: {
@@ -385,25 +325,13 @@ const translations = {
     latitude: "خط العرض",
     longitude: "خط الطول",
     accuracy: "دقة GPS",
+    audioOnlyMonitoring: "المراقبة مفعّلة. ينبهك دودان بالصوت فقط.",
     waiting: "في انتظار تحديد موقعك...",
     accuracyWarning: "دقة GPS الحالية غير كافية لإطلاق تنبيهات موثوقة. في انتظار تحسن الدقة إلى",
-    distanceHazard: "المسافة إلى أقرب خطر مُبلّغ عنه:",
     secondZone: "منطقة التنبيه الثانية: 50 مترًا!",
     firstZone: "منطقة التنبيه الأولى: 100 متر!",
     noZone: "لم تصل إلى أي منطقة تنبيه.",
-    routeTitle: "متابعة المسار",
-    routeDescription: "أدخل وجهتك. يتحقق دودان من المطبات والحفر التي أبلغ عنها المجتمع على المسار، ويمكنك استخدام خرائط Google للملاحة.",
-    destination: "الوجهة",
-    destinationPlaceholder: "مثال: وسط مدينة صفاقس",
-    calculating: "جارٍ حساب المسار...",
-    calculateRoute: "احسب المسار وابدأ متابعته",
-    routeDistance: "مسافة المسار:",
-    estimatedTime: "المدة المقدّرة:",
-    hazardsFound: "الأخطار الموجودة على المسار:",
     testData: "(بلاغات المجتمع)",
-    openMaps: "افتح الوجهة في خرائط Google",
-    clearRoute: "إلغاء المسار",
-    routeNote: "خدمات المسار: البحث عبر OpenStreetMap وحساب المسار عبر OSRM. للخدمات التجريبية العامة حدود في الاستخدام. لا يقرأ دودان المسار المباشر من خرائط Google، بل يحسب مساره ويتابعه بشكل مستقل.",
     enableSounds: "تفعيل التنبيهات الصوتية التلقائية",
     soundsEnabled: "التنبيهات الصوتية مفعّلة",
     soundsEnabledText: "التنبيهات الصوتية التلقائية مفعّلة. يستخدم كل خطر الصوت الذي اخترته له.",
@@ -457,16 +385,6 @@ const translations = {
     previewSound: "معاينة الصوت المختار",
     language: "اللغة",
     min: "دقيقة",
-    routeReady: "المسار جاهز. سيتابع دودان الأخطار التي أبلغ عنها المجتمع على هذا المسار وبالقرب من موقعك الحالي.",
-    routeStopped: "تم إيقاف متابعة المسار.",
-    routeUpdated: "تم تحديث المسار انطلاقًا من موقعك الحالي.",
-    routeUpdateFailed: "تعذّر تحديث المسار الآن. سيستمر التحقق من الأخطار القريبة عبر GPS.",
-    enterDestination: "أدخل الوجهة أولًا.",
-    needGps: "اضغط على زر بدء المراقبة وانتظر تحديد موقعك قبل حساب المسار.",
-    findingRoute: "جارٍ البحث عن الوجهة وحساب مسار القيادة...",
-    destinationNotFound: "لم يتم العثور على الوجهة. حاول إضافة المدينة أو الولاية.",
-    routeUnavailable: "لم يتم العثور على مسار للقيادة إلى هذه الوجهة.",
-    routeFailed: "تعذّر حساب المسار. حاول مجددًا.",
     gpsUnsupported: "هذا المتصفح لا يدعم تحديد الموقع عبر GPS.",
     gpsInvalid: "أعاد GPS موقعًا غير صالح. حاول مجددًا.",
     gpsDenied: "تم رفض إذن تحديد الموقع. اسمح بالوصول إلى الموقع من إعدادات المتصفح.",
@@ -478,11 +396,6 @@ const translations = {
     recordUnsupported: "هذا المتصفح لا يدعم تسجيل الصوت.",
     recordFailed: "تعذّر بدء التسجيل. اسمح باستخدام الميكروفون ثم حاول مجددًا.",
     soundDeleteFailed: "تعذّر حذف هذا الصوت. حاول مجددًا.",
-    rerouting: "يبدو أنك غادرت المسار المحدد. جارٍ تحديثه انطلاقًا من موقع GPS الحالي...",
-    routingUnavailable: "خدمة حساب المسارات غير متاحة حاليًا.",
-    searchUnavailable: "خدمة البحث عن الوجهات غير متاحة حاليًا.",
-    rerouteUnavailable: "خدمة إعادة حساب المسار غير متاحة حاليًا.",
-    noAlternativeRoute: "لم يتم العثور على مسار بديل.",
     footer: 'قد بأمان، ودع دودان يتولى التنبيهات.',
     names: ['دودان', 'حفرة'],
     sounds: {
@@ -567,37 +480,6 @@ function calculateDistance(
   return earthRadius * c;
 }
 
-type RoutePoint = [number, number];
-
-type PlannedRoute = {
-  destinationName: string;
-  destination: RoutePoint;
-  coordinates: RoutePoint[];
-  distance: number;
-  duration: number;
-};
-
-function distanceToRoute(latitude: number, longitude: number, route: RoutePoint[]) {
-  if (route.length < 2) return Number.POSITIVE_INFINITY;
-  let minimum = Number.POSITIVE_INFINITY;
-  const metresPerDegree = 111320;
-  for (let i = 1; i < route.length; i += 1) {
-    const [lon1, lat1] = route[i - 1];
-    const [lon2, lat2] = route[i];
-    const meanLatitude = ((lat1 + lat2) / 2) * Math.PI / 180;
-    const xScale = metresPerDegree * Math.cos(meanLatitude);
-    const ax = (lon1 - longitude) * xScale;
-    const ay = (lat1 - latitude) * metresPerDegree;
-    const bx = (lon2 - longitude) * xScale;
-    const by = (lat2 - latitude) * metresPerDegree;
-    const dx = bx - ax;
-    const dy = by - ay;
-    const lengthSquared = dx * dx + dy * dy;
-    const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lengthSquared));
-    minimum = Math.min(minimum, Math.hypot(ax + t * dx, ay + t * dy));
-  }
-  return minimum;
-}
 
 function App() {
   const [language, setLanguage] = useState<Language>('en');
@@ -682,13 +564,6 @@ function App() {
   const lastWarningLevelsRef = useRef<Record<string, number>>({});
   const pendingWarningLevelsRef = useRef<Record<string, number>>({});
 
-  const [destinationInput, setDestinationInput] = useState('');
-  const [plannedRoute, setPlannedRoute] = useState<PlannedRoute | null>(null);
-  const [routeStatus, setRouteStatus] = useState('');
-  const [isCalculatingRoute, setIsCalculatingRoute] = useState(false);
-  const rerouteInProgressRef = useRef(false);
-  const lastRerouteAtRef = useRef(0);
-
   const reportedHazards: RoadHazard[] = localReports.map((report) => ({
     id: report.id,
     type: report.hazard_type,
@@ -698,47 +573,10 @@ function App() {
 
   const allKnownHazards = reportedHazards;
 
-  const routeHazards = plannedRoute
-    ? allKnownHazards.filter((hazard) => {
-        const isAlongPlannedRoute =
-          distanceToRoute(hazard.latitude, hazard.longitude, plannedRoute.coordinates) <= 45;
-        const isNearLivePosition = gpsPosition
-          ? calculateDistance(
-              gpsPosition.coords.latitude,
-              gpsPosition.coords.longitude,
-              hazard.latitude,
-              hazard.longitude
-            ) <= 250
-          : false;
-        return isAlongPlannedRoute || isNearLivePosition;
-      })
-    : allKnownHazards;
-
-  const activeDistances = routeHazards.map((hazard) => ({
+  const activeDistances = allKnownHazards.map((hazard) => ({
     hazard,
     distance: hazardDistances[hazard.id] ?? null,
   }));
-
-  const nearestDistance = activeDistances.reduce<number | null>(
-    (nearest, item) => {
-      if (item.distance === null) return nearest;
-
-      return nearest === null
-        ? item.distance
-        : Math.min(nearest, item.distance);
-    },
-    null
-  );
-
-  const activeDistance = nearestDistance;
-
-  const isInFirstWarningZone =
-    activeDistance !== null &&
-    activeDistance <= firstWarningDistance &&
-    activeDistance > secondWarningDistance;
-
-  const isInSecondWarningZone =
-    activeDistance !== null && activeDistance <= secondWarningDistance;
 
   const [gpsError, setGpsError] = useState('');
   const [isGpsTracking, setIsGpsTracking] = useState(false);
@@ -1041,101 +879,6 @@ function App() {
   };
 
 
-  const calculatePlannedRoute = async (destinationOverride?: string) => {
-    const destinationText = (destinationOverride ?? destinationInput).trim();
-    if (!destinationText) {
-      setRouteStatus(t.enterDestination);
-      return;
-    }
-    if (!gpsPosition) {
-      setRouteStatus(t.needGps);
-      return;
-    }
-
-    setIsCalculatingRoute(true);
-    setRouteStatus(t.findingRoute);
-    try {
-      const geocodeResponse = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(destinationText)}`,
-        { headers: { Accept: 'application/json' } }
-      );
-      if (!geocodeResponse.ok) throw new Error(t.searchUnavailable);
-      const places = (await geocodeResponse.json()) as { lat: string; lon: string; display_name: string }[];
-      if (!places.length) throw new Error(t.destinationNotFound);
-
-      const destination: RoutePoint = [Number(places[0].lon), Number(places[0].lat)];
-      const origin: RoutePoint = [gpsPosition.coords.longitude, gpsPosition.coords.latitude];
-      const routeResponse = await fetch(
-        `https://router.project-osrm.org/route/v1/driving/${origin[0]},${origin[1]};${destination[0]},${destination[1]}?overview=full&geometries=geojson&steps=false`
-      );
-      if (!routeResponse.ok) throw new Error(t.routingUnavailable);
-      const routeData = await routeResponse.json();
-      const route = routeData.routes?.[0];
-      if (!route?.geometry?.coordinates?.length) throw new Error(t.routeUnavailable);
-
-      setPlannedRoute({
-        destinationName: places[0].display_name,
-        destination,
-        coordinates: route.geometry.coordinates as RoutePoint[],
-        distance: route.distance,
-        duration: route.duration,
-      });
-      lastWarningLevelsRef.current = {};
-      setRouteStatus(t.routeReady);
-    } catch (error) {
-      setRouteStatus(error instanceof Error ? error.message : t.routeFailed);
-    } finally {
-      setIsCalculatingRoute(false);
-    }
-  };
-
-
-  const openPlannedRouteInMaps = () => {
-    if (!plannedRoute || !gpsPosition) return;
-    const url = `https://www.google.com/maps/dir/?api=1&origin=${gpsPosition.coords.latitude},${gpsPosition.coords.longitude}&destination=${plannedRoute.destination[1]},${plannedRoute.destination[0]}&travelmode=driving`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
-
-  useEffect(() => {
-    if (!plannedRoute || !gpsPosition || gpsPosition.coords.accuracy > maximumGpsAccuracy) return;
-    const distanceFromRoute = distanceToRoute(
-      gpsPosition.coords.latitude,
-      gpsPosition.coords.longitude,
-      plannedRoute.coordinates
-    );
-    const now = Date.now();
-    if (distanceFromRoute > 90 && now - lastRerouteAtRef.current > 45000 && !rerouteInProgressRef.current) {
-      rerouteInProgressRef.current = true;
-      lastRerouteAtRef.current = now;
-      setRouteStatus(t.rerouting);
-      const destination = plannedRoute.destination;
-      const updateRoute = async () => {
-        try {
-          const origin = [gpsPosition.coords.longitude, gpsPosition.coords.latitude];
-          const response = await fetch(
-            `https://router.project-osrm.org/route/v1/driving/${origin[0]},${origin[1]};${destination[0]},${destination[1]}?overview=full&geometries=geojson&steps=false`
-          );
-          if (!response.ok) throw new Error(t.rerouteUnavailable);
-          const data = await response.json();
-          const route = data.routes?.[0];
-          if (!route?.geometry?.coordinates?.length) throw new Error(t.noAlternativeRoute);
-          setPlannedRoute((previous) => previous ? {
-            ...previous,
-            coordinates: route.geometry.coordinates as RoutePoint[],
-            distance: route.distance,
-            duration: route.duration,
-          } : previous);
-          lastWarningLevelsRef.current = {};
-          setRouteStatus(t.routeUpdated);
-        } catch {
-          setRouteStatus(t.routeUpdateFailed);
-        } finally {
-          rerouteInProgressRef.current = false;
-        }
-      };
-      void updateRoute();
-    }
-  }, [gpsPosition, plannedRoute]);
 
   const stopGpsTracking = () => {
     if (gpsWatchIdRef.current !== null) {
@@ -1370,7 +1113,7 @@ function App() {
       }
     }
   }, [
-    activeDistance,
+    localReports,
     hazardDistances,
     sounds,
     volumes,
@@ -1386,7 +1129,7 @@ function App() {
         lastWarningLevelsRef.current[item.hazard.id] = 0;
       }
     }
-  }, [activeDistance, hazardDistances]);
+  }, [localReports, hazardDistances]);
 
   return (
     <main className="app" dir={language === 'ar' ? 'rtl' : 'ltr'}>
@@ -1649,51 +1392,9 @@ function App() {
 
         {gpsError && <p className="gps-error">{gpsError}</p>}
 
-        {isGpsTracking && activeDistance !== null && (
-          <p>{t.distanceHazard} {Math.round(activeDistance)} {t.metres}</p>
-        )}
-
-        {isGpsTracking && activeDistance !== null && (
-          <p>
-            {isInSecondWarningZone
-              ? t.secondZone
-              : isInFirstWarningZone
-              ? t.firstZone
-              : t.noZone}
-          </p>
-        )}
+        {isGpsTracking && <p>{t.audioOnlyMonitoring}</p>}
       </section>
 
-      <section className="gps-section maps-section">
-        <h2>{t.routeTitle}</h2>
-        <p>{t.routeDescription}</p>
-        <label htmlFor="route-destination">{t.destination}</label>
-        <input
-          id="route-destination"
-          className="sound-select"
-          type="text"
-          value={destinationInput}
-          onChange={(event) => setDestinationInput(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') void calculatePlannedRoute();
-          }}
-          placeholder={t.destinationPlaceholder}
-        />
-        <button type="button" onClick={() => void calculatePlannedRoute()} disabled={isCalculatingRoute || !gpsPosition}>
-          {isCalculatingRoute ? t.calculating : t.calculateRoute}
-        </button>
-        {routeStatus && <p role="status">{routeStatus}</p>}
-        {plannedRoute && (
-          <>
-            <p><strong>{t.destination}:</strong> {plannedRoute.destinationName}</p>
-            <p><strong>{t.routeDistance}</strong> {(plannedRoute.distance / 1000).toFixed(1)} km · <strong>{t.estimatedTime}</strong> {Math.round(plannedRoute.duration / 60)} {t.min}</p>
-            <p><strong>{t.hazardsFound}</strong> {routeHazards.length} {t.testData}</p>
-            <button type="button" className="maps-button" onClick={openPlannedRouteInMaps}>{t.openMaps}</button>
-            <button type="button" onClick={() => { setPlannedRoute(null); setRouteStatus(t.routeStopped); lastWarningLevelsRef.current = {}; pendingWarningLevelsRef.current = {}; }}>{t.clearRoute}</button>
-          </>
-        )}
-        <p className="maps-note">{t.routeNote}</p>
-      </section>
 
 
       {isReportOpen && (
