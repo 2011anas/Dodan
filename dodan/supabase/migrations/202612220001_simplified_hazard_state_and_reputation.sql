@@ -43,6 +43,7 @@ create policy "Users can read their own reputation events"
   on public.reputation_events for select to authenticated
   using (user_id = (select auth.uid()));
 grant select on public.reputation_events to authenticated;
+grant select on public.profiles to authenticated;
 
 create or replace function private.award_reputation(
   target_user_id uuid,
