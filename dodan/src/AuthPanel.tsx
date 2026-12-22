@@ -1,135 +1,122 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   restoreSession,
-  signIn,
+  sendEmailMagicLink,
   signInWithOAuth,
   signOut,
-  signUp,
   type AuthSession,
 } from './supabaseClient';
 
 type Language = 'en' | 'fr' | 'ar';
-type Mode = 'signin' | 'signup';
 
 const labels = {
   en: {
     account: 'ACCOUNT',
-    signIn: 'Sign in',
-    signUp: 'Create account',
-    name: 'Display name',
-    email: 'Email',
-    password: 'Password',
-    submitIn: 'Sign in',
-    submitUp: 'Create account',
-    signingIn: 'Signing in...',
-    creating: 'Creating...',
+    getStarted: 'Create your Dodan account',
+    intro: 'Enter your email. New users are registered automatically; returning users are signed in.',
+    name: 'Display name (new users)',
+    email: 'Email address',
+    continue: 'Continue with email',
+    sending: 'Sending link...',
+    checkEmail: 'Check your email',
+    sent: 'We sent you a secure sign-in link. Open it on this device to finish signing in.',
+    sendAgain: 'Send another link',
     signedIn: 'Signed in',
     signOut: 'Sign out',
-    confirmEmail: 'Account created. Check your email to confirm your address, then sign in.',
-    signupSuccess: 'Account created and signed in.',
-    required: 'Please complete all fields.',
-    passwordHint: 'At least 8 characters',
     continueGoogle: 'Continue with Google',
     continueApple: 'Continue with Apple',
     or: 'or',
+    required: 'Please enter a valid email address.',
+    checking: 'Checking for a saved sign-in...',
+    linkFailed: 'Could not send the sign-in link. Please try again.',
   },
   fr: {
     account: 'COMPTE',
-    signIn: 'Connexion',
-    signUp: 'Créer un compte',
-    name: 'Nom affiché',
-    email: 'E-mail',
-    password: 'Mot de passe',
-    submitIn: 'Se connecter',
-    submitUp: 'Créer le compte',
-    signingIn: 'Connexion...',
-    creating: 'Création...',
+    getStarted: 'Créer votre compte Dodan',
+    intro: 'Saisissez votre e-mail. Les nouveaux utilisateurs sont inscrits automatiquement et les autres sont connectés.',
+    name: 'Nom affiché (nouveaux utilisateurs)',
+    email: 'Adresse e-mail',
+    continue: 'Continuer avec e-mail',
+    sending: 'Envoi du lien...',
+    checkEmail: 'Consultez votre e-mail',
+    sent: 'Nous avons envoyé un lien sécurisé. Ouvrez-le sur cet appareil pour vous connecter.',
+    sendAgain: 'Renvoyer un lien',
     signedIn: 'Connecté',
     signOut: 'Se déconnecter',
-    confirmEmail: 'Compte créé. Vérifiez votre boîte e-mail pour confirmer votre adresse, puis connectez-vous.',
-    signupSuccess: 'Compte créé et connecté.',
-    required: 'Veuillez remplir tous les champs.',
-    passwordHint: 'Au moins 8 caractères',
     continueGoogle: 'Continuer avec Google',
     continueApple: 'Continuer avec Apple',
     or: 'ou',
+    required: 'Veuillez saisir une adresse e-mail valide.',
+    checking: 'Vérification de la session enregistrée...',
+    linkFailed: 'Impossible d’envoyer le lien. Veuillez réessayer.',
   },
   ar: {
     account: 'الحساب',
-    signIn: 'تسجيل الدخول',
-    signUp: 'إنشاء حساب',
-    name: 'الاسم الظاهر',
+    getStarted: 'إنشاء حساب دودان',
+    intro: 'أدخل بريدك الإلكتروني. سيتم إنشاء حساب جديد تلقائيًا أو تسجيل دخولك إلى حسابك الحالي.',
+    name: 'الاسم الظاهر (للمستخدمين الجدد)',
     email: 'البريد الإلكتروني',
-    password: 'كلمة المرور',
-    submitIn: 'دخول',
-    submitUp: 'إنشاء الحساب',
-    signingIn: 'جارٍ تسجيل الدخول...',
-    creating: 'جارٍ الإنشاء...',
+    continue: 'المتابعة بالبريد الإلكتروني',
+    sending: 'جارٍ إرسال الرابط...',
+    checkEmail: 'تحقق من بريدك الإلكتروني',
+    sent: 'أرسلنا رابط تسجيل دخول آمنًا. افتحه على هذا الجهاز لإكمال تسجيل الدخول.',
+    sendAgain: 'إرسال رابط آخر',
     signedIn: 'تم تسجيل الدخول',
     signOut: 'تسجيل الخروج',
-    confirmEmail: 'تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد العنوان، ثم سجّل الدخول.',
-    signupSuccess: 'تم إنشاء الحساب وتسجيل الدخول.',
-    required: 'يرجى إكمال جميع الحقول.',
-    passwordHint: '8 أحرف على الأقل',
     continueGoogle: 'المتابعة باستخدام Google',
     continueApple: 'المتابعة باستخدام Apple',
     or: 'أو',
+    required: 'يرجى إدخال بريد إلكتروني صحيح.',
+    checking: 'جارٍ التحقق من تسجيل الدخول المحفوظ...',
+    linkFailed: 'تعذر إرسال رابط تسجيل الدخول. حاول مرة أخرى.',
   },
 };
 
 export default function AuthPanel({ language }: { language: Language }) {
   const t = labels[language];
   const [session, setSession] = useState<AuthSession | null>(null);
-  const [mode, setMode] = useState<Mode>('signin');
+  const [authReady, setAuthReady] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
     void restoreSession().then((saved) => {
-      if (active) setSession(saved);
+      if (active) {
+        setSession(saved);
+        setAuthReady(true);
+      }
     }).catch((reason) => {
-      if (active) setError(reason instanceof Error ? reason.message : 'Sign-in failed.');
+      if (active) {
+        setError(reason instanceof Error ? reason.message : 'Sign-in failed.');
+        setAuthReady(true);
+      }
     });
     return () => {
       active = false;
     };
   }, []);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleEmailSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage('');
     setError('');
-
-    if (!email.trim() || !password || (mode === 'signup' && !displayName.trim())) {
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError(t.required);
       return;
     }
 
     setLoading(true);
     try {
-      if (mode === 'signup') {
-        const result = await signUp(email.trim(), password, displayName.trim());
-        if (result.session) {
-          setSession(result.session);
-          setMessage(t.signupSuccess);
-        } else {
-          setMessage(t.confirmEmail);
-          setMode('signin');
-          setPassword('');
-        }
-      } else {
-        const nextSession = await signIn(email.trim(), password);
-        setSession(nextSession);
-        setPassword('');
-        setMessage('');
-      }
+      await sendEmailMagicLink(email.trim(), displayName.trim());
+      setEmailSent(true);
+      setMessage(t.sent);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Something went wrong.');
+      setError(reason instanceof Error ? reason.message : t.linkFailed);
     } finally {
       setLoading(false);
     }
@@ -141,8 +128,10 @@ export default function AuthPanel({ language }: { language: Language }) {
     try {
       await signOut(session);
       setSession(null);
+      setEmailSent(false);
       setMessage('');
-      setPassword('');
+      setEmail('');
+      setDisplayName('');
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not sign out.');
     } finally {
@@ -150,13 +139,30 @@ export default function AuthPanel({ language }: { language: Language }) {
     }
   }
 
+  async function handleOAuth(provider: 'google' | 'apple') {
+    setLoading(true);
+    setError('');
+    try {
+      await signInWithOAuth(provider);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Sign-in failed.');
+      setLoading(false);
+    }
+  }
+
   const userName = session?.user.user_metadata?.display_name || session?.user.email;
 
   return (
-    <details className="auth-panel" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+    <details
+      className="auth-panel"
+      dir={language === 'ar' ? 'rtl' : 'ltr'}
+      open={authReady && !session}
+    >
       <summary>{session ? userName : t.account}</summary>
       <div className="auth-popover">
-        {session ? (
+        {!authReady ? (
+          <p>{t.checking}</p>
+        ) : session ? (
           <div className="auth-signed-in">
             <span className="auth-status">{t.signedIn}</span>
             <strong>{userName}</strong>
@@ -167,72 +173,46 @@ export default function AuthPanel({ language }: { language: Language }) {
           </div>
         ) : (
           <>
-            <div className="auth-tabs">
-              <button
-                type="button"
-                className={mode === 'signin' ? 'active' : ''}
-                onClick={() => { setMode('signin'); setMessage(''); setError(''); }}
-              >
-                {t.signIn}
-              </button>
-              <button
-                type="button"
-                className={mode === 'signup' ? 'active' : ''}
-                onClick={() => { setMode('signup'); setMessage(''); setError(''); }}
-              >
-                {t.signUp}
-              </button>
-            </div>
+            <h3>{emailSent ? t.checkEmail : t.getStarted}</h3>
+            {!emailSent && <p className="auth-intro">{t.intro}</p>}
             <div className="auth-social">
-              <button type="button" className="auth-social-button" onClick={() => signInWithOAuth('google')} disabled={loading}>
+              <button type="button" className="auth-social-button" onClick={() => void handleOAuth('google')} disabled={loading}>
                 <span className="google-mark" aria-hidden="true">G</span>
                 {t.continueGoogle}
               </button>
-              <button type="button" className="auth-social-button" onClick={() => signInWithOAuth('apple')} disabled={loading}>
+              <button type="button" className="auth-social-button" onClick={() => void handleOAuth('apple')} disabled={loading}>
                 <span className="apple-mark" aria-hidden="true">●</span>
                 {t.continueApple}
               </button>
             </div>
             <div className="auth-divider"><span>{t.or}</span></div>
-            <form className="auth-form" onSubmit={handleSubmit}>
-              {mode === 'signup' && (
-                <label>
-                  {t.name}
-                  <input
-                    autoComplete="name"
-                    value={displayName}
-                    onChange={(event) => setDisplayName(event.target.value)}
-                    maxLength={50}
-                    required
-                  />
-                </label>
+            <form className="auth-form" onSubmit={handleEmailSubmit}>
+              {!emailSent && (
+                <>
+                  <label>
+                    {t.name}
+                    <input
+                      autoComplete="name"
+                      value={displayName}
+                      onChange={(event) => setDisplayName(event.target.value)}
+                      maxLength={50}
+                    />
+                  </label>
+                  <label>
+                    {t.email}
+                    <input
+                      type="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      required
+                    />
+                  </label>
+                </>
               )}
-              <label>
-                {t.email}
-                <input
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  required
-                />
-              </label>
-              <label>
-                {t.password}
-                <input
-                  type="password"
-                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  minLength={8}
-                  required
-                />
-                {mode === 'signup' && <small>{t.passwordHint}</small>}
-              </label>
+              {emailSent && <p>{email}</p>}
               <button type="submit" disabled={loading}>
-                {loading
-                  ? mode === 'signup' ? t.creating : t.signingIn
-                  : mode === 'signup' ? t.submitUp : t.submitIn}
+                {loading ? t.sending : emailSent ? t.sendAgain : t.continue}
               </button>
             </form>
           </>
