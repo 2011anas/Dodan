@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 448">
-  <path d="M202 24 Q220 2 256 2 Q292 2 310 24 L500 386 Q516 418 488 438 Q478 446 460 446 H52 Q34 446 24 438 Q-4 418 12 386 Z" fill="#ffe900" stroke="#171717" stroke-width="7" stroke-linejoin="round"/>
-  <path d="M216 43 Q232 22 256 22 Q280 22 296 43 L482 386 Q492 406 472 418 Q466 422 452 422 H60 Q46 422 40 418 Q20 406 30 386 Z" fill="#f20d16"/>
-  <path d="M230 64 Q240 48 256 48 Q272 48 282 64 L450 368 Q456 380 442 386 H70 Q56 380 62 368 Z" fill="#ffed00"/>
-  <path d="M103 338 H409 Q416 338 411 331 L391 309 Q378 296 359 296 H320 Q304 296 289 285 Q272 273 256 273 Q240 273 223 285 Q208 296 192 296 H151 Q132 296 119 309 L99 331 Q94 338 103 338 Z" fill="#111"/>
-  <path d="M98 354 H414" stroke="#111" stroke-width="8" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 468">
+  <path d="M204 18 Q256 -18 308 18 Q321 27 331 47 L505 412 Q520 444 487 462 Q478 467 461 467 H51 Q34 467 25 462 Q-8 444 7 412 L181 47 Q191 27 204 18Z" fill="#ffe900" stroke="#171717" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M211 37 Q256 5 301 37 Q312 45 320 62 L486 410 Q498 434 474 446 Q467 450 454 450 H58 Q45 450 38 446 Q14 434 26 410 L192 62 Q200 45 211 37Z" fill="#ed1018"/>
+  <path d="M226 67 Q256 48 286 67 Q295 73 302 87 L453 395 Q460 410 444 416 H68 Q52 410 59 395 L210 87 Q217 73 226 67Z" fill="#ffeb00"/>
+  <!-- Speed bump: 15-unit-wide (relative to 1/26 triangle side), 1-unit-high bar with a semicircular 15-unit-diameter hump -->
+  <path d="M106 340 H406 V360 H106 Z" fill="#080808"/>
+  <path d="M106 340 A150 150 0 0 1 406 340 Z" fill="#080808"/>
 </svg>
