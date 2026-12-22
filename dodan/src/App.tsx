@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import AuthPanel from './AuthPanel';
+import { getCurrentSession, type AuthSession } from './supabaseClient';
+import { castHazardVote, createHazard, deleteOwnHazard, loadCommunityData, uploadHazardPhoto, type CommunityHazard, type CommunityProfile, type HazardVote } from './dodanApi';
 import beep1 from './sounds/beep1.mp3';
 import beep2 from './sounds/beep2.mp3';
 import beep3 from './sounds/beep3.mp3';
@@ -12,7 +14,6 @@ import beep8 from './sounds/beep8.mp3';
 import beep9 from './sounds/beep9.mp3';
 import beep10 from './sounds/beep10.mp3';
 import beep11 from './sounds/beep11.mp3';
-import wokWokWok from './sounds/wok-wok-wok.mp3';
 
 const DB_NAME = 'DodanSounds';
 const STORE_NAME = 'sounds';
@@ -101,10 +102,6 @@ const deleteSoundFromDB = async (id: string) => {
 const hazards = [
   { id: 'dodan', defaultSound: 'sound1' },
   { id: 'hole', defaultSound: 'sound2' },
-  { id: 'radar', defaultSound: 'sound3' },
-  { id: 'impasse', defaultSound: 'sound12' },
-  { id: 'sand', defaultSound: 'sound12' },
-  { id: 'custom', defaultSound: 'sound9' },
 ];
 
 type RoadHazard = {
@@ -113,17 +110,6 @@ type RoadHazard = {
   latitude: number;
   longitude: number;
 };
-
-// Temporary test data.
-// Stage 4 will replace this with hazards reported by users.
-const roadHazards: RoadHazard[] = [
-  {
-    id: 'test-dodan',
-    type: 'dodan',
-    latitude: 34.8125194,
-    longitude: 10.7928553,
-  },
-];
 
 const soundFiles = [
   beep1,
@@ -137,7 +123,6 @@ const soundFiles = [
   beep9,
   beep10,
   beep11,
-  wokWokWok,
 ];
 
 const translations = {
@@ -171,10 +156,9 @@ const translations = {
     routeDistance: "Route distance:",
     estimatedTime: "Estimated time:",
     hazardsFound: "Hazards found along route:",
-    testData: "(saved on this device + temporary test data)",
+    testData: "(community reports)",
     openMaps: "Open destination in Google Maps",
     clearRoute: "Clear route",
-    useDestinationAsTestHazard: "Use destination as test hazard",
     routeNote: "Route services: OpenStreetMap search and OSRM routing. Public demo services have usage limits. Dodan does not read Google Maps' live route; it independently calculates and monitors its own route.",
     enableSounds: "Enable automatic warning sounds",
     soundsEnabled: "Warning sounds enabled",
@@ -187,14 +171,30 @@ const translations = {
     remove: "Remove",
     tone: "Tone",
     soundSettings: "SOUND SETTINGS",
-    reportComing: "Reporting will be added in Stage 4.",
+    reportComing: "Report Dodans and holes to the community.",
     reportTitle: "REPORT A ROAD HAZARD",
     reportTypeLabel: "Hazard type",
     reportLocation: "Hazard location",
     useCurrentLocation: "Use my current location",
     description: "Description (optional)",
     descriptionPlaceholder: "Describe the hazard or add useful details...",
-    submitReport: "Save report on this device",
+    submitReport: "Submit report",
+    savingReport: "Submitting report...",
+    signInRequired: "Sign in to report, confirm or remove a hazard.",
+    communityActionFailed: "The community action failed. Please try again.",
+    severity: "Severity",
+    low: "Low",
+    medium: "Medium",
+    high: "High",
+    optionalPhoto: "Photo (optional)",
+    reportPhotoAlt: "Reported hazard",
+    reportedBy: "Reported by",
+    communityMember: "Community member",
+    state: "State",
+    confirmed: "Confirmed",
+    unconfirmed: "Unconfirmed",
+    votedExists: "You confirmed this",
+    votedGone: "You voted to remove this",
     cancelReport: "Cancel",
     deleteReport: "Delete",
     confirmExists: "Confirm it exists",
@@ -204,7 +204,7 @@ const translations = {
     yourVoteGone: "Your vote: no longer there",
     savedReports: "SAVED LOCAL REPORTS",
     noReports: "No reports saved on this device yet.",
-    reportSaved: "Report saved on this device. It is not shared with other users.",
+    reportSaved: "Report submitted to the Dodan community.",
     reportLocationReady: "Current location added.",
     reportLocationFailed: "Could not get your location. Check location permission or enter coordinates manually.",
     invalidReportLocation: "Enter valid latitude and longitude before saving.",
@@ -239,19 +239,10 @@ const translations = {
     rerouteUnavailable: "The rerouting service is unavailable.",
     noAlternativeRoute: "No alternative route was found.",
     footer: 'Drive safely. Let Dodan handle the alerts.',
-    names: [
-      'Dodan',
-      'Hole',
-      'Radar',
-      'Impasse',
-      'Sand street',
-      'Custom danger',
-    ],
+    names: ['Dodan', 'Hole'],
     sounds: {
       donkey: 'Donkey',
       beep: 'Beep',
-      trombone: 'Sad trombone',
-      carriage: 'Old carriage',
       bell: 'Classic bell',
       silent: 'Silent',
     },
@@ -286,10 +277,9 @@ const translations = {
     routeDistance: "Distance de l'itinéraire :",
     estimatedTime: "Durée estimée :",
     hazardsFound: "Dangers détectés sur l'itinéraire :",
-    testData: "(signalements enregistrés sur cet appareil + données de test)",
+    testData: "(signalements de la communauté)",
     openMaps: "Ouvrir la destination dans Google Maps",
     clearRoute: "Effacer l'itinéraire",
-    useDestinationAsTestHazard: "Utiliser la destination comme danger de test",
     routeNote: "Services d'itinéraire : recherche OpenStreetMap et calcul OSRM. Les services publics de démonstration ont des limites d'utilisation. Dodan ne lit pas l'itinéraire en direct de Google Maps ; il calcule et suit son propre itinéraire.",
     enableSounds: "Activer les alertes sonores automatiques",
     soundsEnabled: "Alertes sonores activées",
@@ -302,14 +292,30 @@ const translations = {
     remove: "Supprimer",
     tone: "Son",
     soundSettings: "RÉGLAGES SONORES",
-    reportComing: "Le signalement sera ajouté à l'étape 4.",
+    reportComing: "Signalez les dos-d'âne dangereux et les nids-de-poule.",
     reportTitle: "SIGNALER UN DANGER ROUTIER",
     reportTypeLabel: "Type de danger",
     reportLocation: "Emplacement du danger",
     useCurrentLocation: "Utiliser ma position actuelle",
     description: "Description (facultative)",
     descriptionPlaceholder: "Décrivez le danger ou ajoutez des précisions utiles...",
-    submitReport: "Enregistrer sur cet appareil",
+    submitReport: "Envoyer le signalement",
+    savingReport: "Envoi du signalement...",
+    signInRequired: "Connectez-vous pour signaler, confirmer ou retirer un danger.",
+    communityActionFailed: "L'action communautaire a échoué. Veuillez réessayer.",
+    severity: "Gravité",
+    low: "Faible",
+    medium: "Moyenne",
+    high: "Élevée",
+    optionalPhoto: "Photo (facultative)",
+    reportPhotoAlt: "Danger signalé",
+    reportedBy: "Signalé par",
+    communityMember: "Membre de la communauté",
+    state: "État",
+    confirmed: "Confirmé",
+    unconfirmed: "Non confirmé",
+    votedExists: "Vous avez confirmé ce danger",
+    votedGone: "Vous avez voté pour son retrait",
     cancelReport: "Annuler",
     deleteReport: "Supprimer",
     confirmExists: "Confirmer que le danger existe",
@@ -319,7 +325,7 @@ const translations = {
     yourVoteGone: "Votre vote : n'existe plus",
     savedReports: "SIGNALEMENTS LOCAUX ENREGISTRÉS",
     noReports: "Aucun signalement enregistré sur cet appareil.",
-    reportSaved: "Signalement enregistré sur cet appareil. Il n'est pas partagé avec les autres utilisateurs.",
+    reportSaved: "Signalement envoyé à la communauté Dodan.",
     reportLocationReady: "Position actuelle ajoutée.",
     reportLocationFailed: "Impossible d'obtenir votre position. Vérifiez l'autorisation ou saisissez les coordonnées manuellement.",
     invalidReportLocation: "Saisissez une latitude et une longitude valides avant l'enregistrement.",
@@ -354,19 +360,10 @@ const translations = {
     rerouteUnavailable: "Le service de recalcul d'itinéraire est indisponible.",
     noAlternativeRoute: "Aucun autre itinéraire n'a été trouvé.",
     footer: 'Conduisez prudemment. Dodan se charge du reste.',
-    names: [
-      'Dodan',
-      'Trou',
-      'Radar',
-      'Impasse',
-      'Rue sablonneuse',
-      'Danger personnalisé',
-    ],
+    names: ['Dodan', 'Trou'],
     sounds: {
       donkey: 'Âne',
       beep: 'Bip',
-      trombone: 'Trombone triste',
-      carriage: 'Vieille carriole',
       bell: 'Cloche classique',
       silent: 'Silencieux',
     },
@@ -401,10 +398,9 @@ const translations = {
     routeDistance: "مسافة المسار:",
     estimatedTime: "المدة المقدّرة:",
     hazardsFound: "الأخطار الموجودة على المسار:",
-    testData: "(البلاغات المحفوظة على هذا الجهاز + بيانات تجريبية)",
+    testData: "(بلاغات المجتمع)",
     openMaps: "افتح الوجهة في خرائط Google",
     clearRoute: "إلغاء المسار",
-    useDestinationAsTestHazard: "استخدم الوجهة كخطر تجريبي",
     routeNote: "خدمات المسار: البحث عبر OpenStreetMap وحساب المسار عبر OSRM. للخدمات التجريبية العامة حدود في الاستخدام. لا يقرأ دودان المسار المباشر من خرائط Google، بل يحسب مساره ويتابعه بشكل مستقل.",
     enableSounds: "تفعيل التنبيهات الصوتية التلقائية",
     soundsEnabled: "التنبيهات الصوتية مفعّلة",
@@ -424,7 +420,23 @@ const translations = {
     useCurrentLocation: "استخدم موقعي الحالي",
     description: "الوصف (اختياري)",
     descriptionPlaceholder: "صف الخطر أو أضف تفاصيل مفيدة...",
-    submitReport: "حفظ البلاغ على هذا الجهاز",
+    submitReport: "إرسال البلاغ",
+    savingReport: "جارٍ إرسال البلاغ...",
+    signInRequired: "سجّل الدخول للإبلاغ عن خطر أو تأكيده أو التصويت لإزالته.",
+    communityActionFailed: "تعذّر تنفيذ العملية. حاول مجددًا.",
+    severity: "درجة الخطورة",
+    low: "منخفضة",
+    medium: "متوسطة",
+    high: "مرتفعة",
+    optionalPhoto: "صورة (اختيارية)",
+    reportPhotoAlt: "الخطر المُبلّغ عنه",
+    reportedBy: "أبلغ عنه",
+    communityMember: "عضو المجتمع",
+    state: "الحالة",
+    confirmed: "مؤكد",
+    unconfirmed: "غير مؤكد",
+    votedExists: "أكدت وجود هذا الخطر",
+    votedGone: "صوّت لإزالة هذا الخطر",
     cancelReport: "إلغاء",
     deleteReport: "حذف",
     confirmExists: "أؤكد أن الخطر موجود",
@@ -469,12 +481,10 @@ const translations = {
     rerouteUnavailable: "خدمة إعادة حساب المسار غير متاحة حاليًا.",
     noAlternativeRoute: "لم يتم العثور على مسار بديل.",
     footer: 'قد بأمان، ودع دودان يتولى التنبيهات.',
-    names: ['دودان', 'حفرة', 'رادار', 'طريق مسدود', 'كرين', 'خطر'],
+    names: ['دودان', 'حفرة'],
     sounds: {
       donkey: 'نهيق الحمار',
       beep: 'بيب',
-      trombone: 'زمارة',
-      carriage: 'كريطة',
       bell: 'جرس',
       silent: 'صامت',
     },
@@ -502,77 +512,32 @@ function HazardIcon({ id }: { id: string }) {
     "aria-hidden": true as const,
   };
 
-  switch (id) {
-    case "dodan":
-      return (
-        <svg {...common}>
-          <path d="M8 68 H30 Q38 68 42 55 Q46 42 54 42 Q62 42 66 55 Q70 68 78 68 H92" />
-          <path d="M8 82 H92" strokeDasharray="8 8" opacity=".45" />
-          <path d="M14 26 V42 M86 26 V42" opacity=".35" />
-          <path d="M34 24 L66 24" strokeWidth="3" opacity=".4" />
-          <circle cx="54" cy="42" r="4" fill="currentColor" stroke="none" />
-        </svg>
-      );
-    case "hole":
-      return (
-        <svg {...common}>
-          <path d="M8 28 H34 M66 28 H92 M8 78 H30 M70 78 H92" opacity=".45" />
-          <path d="M12 48 L25 42 L31 52 L39 47 L45 57" />
-          <path d="M88 48 L75 42 L69 52 L61 47 L55 57" />
-          <path d="M28 65 Q34 49 50 51 Q68 49 74 65 Q68 82 50 83 Q32 82 28 65Z" fill="currentColor" opacity=".16" />
-          <path d="M28 65 Q34 49 50 51 Q68 49 74 65 Q68 82 50 83 Q32 82 28 65Z" />
-          <path d="M43 60 L50 68 L57 60" opacity=".65" />
-        </svg>
-      );
-    case "radar":
-      return (
-        <svg {...common}>
-          <path d="M18 82 H82" opacity=".4" />
-          <path d="M29 40 Q30 24 48 22 Q66 23 68 40 L68 47 H29Z" fill="currentColor" opacity=".14" />
-          <path d="M29 40 Q30 24 48 22 Q66 23 68 40" />
-          <path d="M23 42 H74 L68 49 H29Z" fill="currentColor" />
-          <path d="M40 50 Q48 57 57 50" />
-          <path d="M40 60 Q49 66 58 60" opacity=".55" />
-          <path d="M37 49 L37 72 Q49 82 62 72 L62 49" />
-          <path d="M61 60 L77 54 L83 60 L67 69" fill="currentColor" opacity=".18" />
-          <path d="M61 60 L77 54 L83 60 L67 69" />
-          <path d="M76 46 Q87 40 91 49 M79 38 Q94 30 98 43" strokeWidth="3" />
-        </svg>
-      );
-    case "impasse":
-      return (
-        <svg {...common}>
-          <path d="M14 72 H86" strokeWidth="7" opacity=".28" />
-          <path d="M50 82 V45" />
-          <path d="M50 45 V20" strokeDasharray="5 7" opacity=".5" />
-          <path d="M24 31 H76" strokeWidth="8" />
-          <path d="M30 24 L38 38 M46 24 L54 38 M62 24 L70 38" strokeWidth="4" />
-          <path d="M34 83 H66" opacity=".45" />
-        </svg>
-      );
-    case "sand":
-      return (
-        <svg {...common}>
-          <path d="M9 24 Q27 32 18 48 Q12 62 28 78 M91 24 Q73 32 82 48 Q88 62 72 78" />
-          <path d="M34 18 Q45 30 39 43 Q33 57 48 82 M66 18 Q55 30 61 43 Q67 57 52 82" opacity=".4" />
-          <path d="M50 22 L46 34 M50 48 L46 56 M50 70 L46 78" strokeWidth="3" strokeDasharray="2 5" />
-          <circle cx="25" cy="29" r="3" fill="currentColor" stroke="none" />
-          <circle cx="75" cy="65" r="4" fill="currentColor" stroke="none" />
-          <circle cx="30" cy="72" r="2.5" fill="currentColor" stroke="none" />
-          <circle cx="72" cy="34" r="2.5" fill="currentColor" stroke="none" />
-        </svg>
-      );
-    default:
-      return (
-        <svg {...common}>
-          <path d="M50 10 L91 83 H9Z" fill="currentColor" opacity=".12" />
-          <path d="M50 10 L91 83 H9Z" />
-          <path d="M50 34 V56" strokeWidth="8" />
-          <circle cx="50" cy="69" r="4" fill="currentColor" stroke="none" />
-          <path d="M76 18 L84 10 M82 29 H94" strokeWidth="3" opacity=".5" />
-        </svg>
-      );
+  if (id === "dodan") {
+    return (
+      <svg {...common}>
+        <path d="M8 68 H30 Q38 68 42 55 Q46 42 54 42 Q62 42 66 55 Q70 68 78 68 H92" />
+        <path d="M8 82 H92" strokeDasharray="8 8" opacity=".45" />
+        <path d="M14 26 V42 M86 26 V42" opacity=".35" />
+        <path d="M34 24 L66 24" strokeWidth="3" opacity=".4" />
+        <circle cx="54" cy="42" r="4" fill="currentColor" stroke="none" />
+      </svg>
+    );
   }
+
+  if (id === "hole") {
+    return (
+      <svg {...common}>
+        <path d="M8 28 H34 M66 28 H92 M8 78 H30 M70 78 H92" opacity=".45" />
+        <path d="M12 48 L25 42 L31 52 L39 47 L45 57" />
+        <path d="M88 48 L75 42 L69 52 L61 47 L55 57" />
+        <path d="M28 65 Q34 49 50 51 Q68 49 74 65 Q68 82 50 83 Q32 82 28 65Z" fill="currentColor" opacity=".16" />
+        <path d="M28 65 Q34 49 50 51 Q68 49 74 65 Q68 82 50 83 Q32 82 28 65Z" />
+        <path d="M43 60 L50 68 L57 60" opacity=".65" />
+      </svg>
+    );
+  }
+
+  return null;
 }
 
 function calculateDistance(
@@ -600,18 +565,6 @@ function calculateDistance(
 }
 
 type RoutePoint = [number, number];
-
-type LocalHazardReport = {
-  id: string;
-  type: string;
-  latitude: number;
-  longitude: number;
-  description: string;
-  createdAt: string;
-  confirmations?: number;
-  notPresentVotes?: number;
-  localVote?: 'exists' | 'gone';
-};
 
 type PlannedRoute = {
   destinationName: string;
@@ -646,23 +599,68 @@ function distanceToRoute(latitude: number, longitude: number, route: RoutePoint[
 function App() {
   const [language, setLanguage] = useState<Language>('en');
   const [isReportOpen, setIsReportOpen] = useState(false);
-  const [reportType, setReportType] = useState('dodan');
+  const [reportType, setReportType] = useState<'dodan' | 'hole'>('dodan');
   const [reportLatitude, setReportLatitude] = useState('');
   const [reportLongitude, setReportLongitude] = useState('');
   const [reportDescription, setReportDescription] = useState('');
+  const [reportSeverity, setReportSeverity] = useState(2);
+  const [reportPhoto, setReportPhoto] = useState<File | null>(null);
   const [reportStatus, setReportStatus] = useState('');
-  const [localReports, setLocalReports] = useState<LocalHazardReport[]>(() => {
-    try {
-      const saved = localStorage.getItem('dodan-local-hazard-reports');
-      return saved ? JSON.parse(saved) as LocalHazardReport[] : [];
-    } catch {
-      return [];
+  const [communityError, setCommunityError] = useState('');
+  const [session, setSession] = useState<AuthSession | null>(() => getCurrentSession());
+  const [localReports, setLocalReports] = useState<CommunityHazard[]>([]);
+  const [communityVotes, setCommunityVotes] = useState<HazardVote[]>([]);
+  const [communityProfiles, setCommunityProfiles] = useState<CommunityProfile[]>([]);
+
+  const refreshCommunityData = useCallback(async () => {
+    if (!session) {
+      setLocalReports([]);
+      setCommunityVotes([]);
+      setCommunityProfiles([]);
+      return;
     }
-  });
+    const data = await loadCommunityData();
+    setLocalReports(data.hazards);
+    setCommunityVotes(data.votes);
+    setCommunityProfiles(data.profiles);
+  }, [session]);
 
   useEffect(() => {
-    localStorage.setItem('dodan-local-hazard-reports', JSON.stringify(localReports));
-  }, [localReports]);
+    const handleAuthChange = (event: Event) => {
+      const detail = (event as CustomEvent<AuthSession | null>).detail;
+      setSession(detail);
+    };
+    window.addEventListener('dodan-auth-change', handleAuthChange);
+    return () => window.removeEventListener('dodan-auth-change', handleAuthChange);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!session) {
+      setLocalReports([]);
+      setCommunityVotes([]);
+      setCommunityProfiles([]);
+      return () => { active = false; };
+    }
+    const refresh = async () => {
+      try {
+        const data = await loadCommunityData();
+        if (!active) return;
+        setLocalReports(data.hazards);
+        setCommunityVotes(data.votes);
+        setCommunityProfiles(data.profiles);
+        setCommunityError('');
+      } catch (error) {
+        if (active) setCommunityError(error instanceof Error ? error.message : 'Could not load community reports.');
+      }
+    };
+    void refresh();
+    const interval = window.setInterval(refresh, 20000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, [session]);
 
   const [gpsPosition, setGpsPosition] = useState<GeolocationPosition | null>(
     null
@@ -683,7 +681,6 @@ function App() {
 
   const [destinationInput, setDestinationInput] = useState('');
   const [plannedRoute, setPlannedRoute] = useState<PlannedRoute | null>(null);
-  const [destinationTestHazard, setDestinationTestHazard] = useState<RoadHazard | null>(null);
   const [routeStatus, setRouteStatus] = useState('');
   const [isCalculatingRoute, setIsCalculatingRoute] = useState(false);
   const rerouteInProgressRef = useRef(false);
@@ -691,16 +688,14 @@ function App() {
 
   const reportedHazards: RoadHazard[] = localReports.map((report) => ({
     id: report.id,
-    type: report.type,
+    type: report.hazard_type,
     latitude: report.latitude,
     longitude: report.longitude,
   }));
 
-  const allKnownHazards = [...roadHazards, ...reportedHazards];
+  const allKnownHazards = reportedHazards;
 
-  const routeHazards = destinationTestHazard
-    ? [destinationTestHazard]
-    : plannedRoute
+  const routeHazards = plannedRoute
     ? allKnownHazards.filter((hazard) => {
         const isAlongPlannedRoute =
           distanceToRoute(hazard.latitude, hazard.longitude, plannedRoute.coordinates) <= 45;
@@ -1089,18 +1084,6 @@ function App() {
     }
   };
 
-  const useDestinationAsTestHazard = () => {
-    if (!plannedRoute) return;
-
-    setDestinationTestHazard({
-      id: "test-destination",
-      type: "dodan",
-      latitude: plannedRoute.destination[1],
-      longitude: plannedRoute.destination[0],
-    });
-    lastWarningLevelsRef.current = {};
-    pendingWarningLevelsRef.current = {};
-  };
 
   const openPlannedRouteInMaps = () => {
     if (!plannedRoute || !gpsPosition) return;
@@ -1197,25 +1180,39 @@ function App() {
     );
   };
 
-  const deleteLocalReport = (reportId: string) => {
-    setLocalReports((previous) => previous.filter((report) => report.id !== reportId));
+  const deleteLocalReport = async (reportId: string) => {
+    if (!session) {
+      setCommunityError(t.signInRequired);
+      return;
+    }
+    try {
+      await deleteOwnHazard(reportId, session.user.id);
+      await refreshCommunityData();
+    } catch (error) {
+      setCommunityError(error instanceof Error ? error.message : t.communityActionFailed);
+    }
   };
 
-  const voteOnLocalReport = (reportId: string, vote: 'exists' | 'gone') => {
-    setLocalReports((previous) => previous.map((report) => {
-      if (report.id !== reportId) return report;
-      const oldVote = report.localVote;
-      if (oldVote === vote) return report;
-      return {
-        ...report,
-        confirmations: Math.max(0, report.confirmations || 0) + (vote === 'exists' ? 1 : 0) - (oldVote === 'exists' ? 1 : 0),
-        notPresentVotes: Math.max(0, report.notPresentVotes || 0) + (vote === 'gone' ? 1 : 0) - (oldVote === 'gone' ? 1 : 0),
-        localVote: vote,
-      };
-    }));
+  const voteOnLocalReport = async (reportId: string, vote: 'exists' | 'gone') => {
+    if (!session) {
+      setCommunityError(t.signInRequired);
+      return;
+    }
+    const report = localReports.find((item) => item.id === reportId);
+    if (!report || report.reporter_id === session.user.id) return;
+    try {
+      await castHazardVote(reportId, session.user.id, vote);
+      await refreshCommunityData();
+    } catch (error) {
+      setCommunityError(error instanceof Error ? error.message : t.communityActionFailed);
+    }
   };
 
-  const saveLocalReport = () => {
+  const saveLocalReport = async () => {
+    if (!session) {
+      setReportStatus(t.signInRequired);
+      return;
+    }
     const latitude = Number(reportLatitude);
     const longitude = Number(reportLongitude);
 
@@ -1233,18 +1230,25 @@ function App() {
       return;
     }
 
-    const newReport: LocalHazardReport = {
-      id: `local-${Date.now()}`,
-      type: reportType,
-      latitude,
-      longitude,
-      description: reportDescription.trim(),
-      createdAt: new Date().toISOString(),
-    };
-
-    setLocalReports((previous) => [newReport, ...previous]);
-    setReportDescription('');
-    setReportStatus(t.reportSaved);
+    try {
+      setReportStatus(t.savingReport);
+      const photoUrl = reportPhoto ? await uploadHazardPhoto(reportPhoto, session.user.id) : null;
+      await createHazard({
+        userId: session.user.id,
+        type: reportType,
+        latitude,
+        longitude,
+        description: reportDescription.trim(),
+        severity: reportSeverity,
+        photoUrl,
+      });
+      setReportDescription('');
+      setReportPhoto(null);
+      setReportStatus(t.reportSaved);
+      await refreshCommunityData();
+    } catch (error) {
+      setReportStatus(error instanceof Error ? error.message : t.communityActionFailed);
+    }
   };
 
   const previewSound = (sound: SoundId, volume: number): Promise<boolean> => {
@@ -1321,14 +1325,7 @@ function App() {
 
     const distances: Record<string, number> = {};
 
-    const hazardsToMeasure = destinationTestHazard
-      ? [destinationTestHazard]
-      : [...roadHazards, ...localReports.map((report) => ({
-          id: report.id,
-          type: report.type,
-          latitude: report.latitude,
-          longitude: report.longitude,
-        }))];
+    const hazardsToMeasure = allKnownHazards;
 
     for (const hazard of hazardsToMeasure) {
       distances[hazard.id] = calculateDistance(
@@ -1340,7 +1337,7 @@ function App() {
     }
 
     setHazardDistances(distances);
-  }, [gpsPosition, destinationTestHazard, localReports]);
+  }, [gpsPosition, localReports]);
 
   // Automatic GPS warnings require a reasonably accurate location fix.
   useEffect(() => {
@@ -1686,8 +1683,7 @@ function App() {
             <p><strong>{t.routeDistance}</strong> {(plannedRoute.distance / 1000).toFixed(1)} km · <strong>{t.estimatedTime}</strong> {Math.round(plannedRoute.duration / 60)} {t.min}</p>
             <p><strong>{t.hazardsFound}</strong> {routeHazards.length} {t.testData}</p>
             <button type="button" className="maps-button" onClick={openPlannedRouteInMaps}>{t.openMaps}</button>
-            <button type="button" onClick={useDestinationAsTestHazard}>{t.useDestinationAsTestHazard}</button>
-            <button type="button" onClick={() => { setPlannedRoute(null); setDestinationTestHazard(null); setRouteStatus(t.routeStopped); lastWarningLevelsRef.current = {}; pendingWarningLevelsRef.current = {}; }}>{t.clearRoute}</button>
+            <button type="button" onClick={() => { setPlannedRoute(null); setRouteStatus(t.routeStopped); lastWarningLevelsRef.current = {}; pendingWarningLevelsRef.current = {}; }}>{t.clearRoute}</button>
           </>
         )}
         <p className="maps-note">{t.routeNote}</p>
@@ -1704,11 +1700,18 @@ function App() {
             <button type="button" className="report-close" onClick={() => setIsReportOpen(false)} aria-label={t.cancelReport}>×</button>
           </div>
 
+          {!session && <p className="report-status">{t.signInRequired}</p>}
           <label className="field-label" htmlFor="report-type">{t.reportTypeLabel}</label>
-          <select id="report-type" className="sound-select" value={reportType} onChange={(event) => setReportType(event.target.value)}>
-            {hazards.map((hazard, index) => (
-              <option key={hazard.id} value={hazard.id}>{t.names[index]}</option>
-            ))}
+          <select id="report-type" className="sound-select" value={reportType} onChange={(event) => setReportType(event.target.value as 'dodan' | 'hole')}>
+            <option value="dodan">{t.names[0]}</option>
+            <option value="hole">{t.names[1]}</option>
+          </select>
+
+          <label className="field-label" htmlFor="report-severity">{t.severity}</label>
+          <select id="report-severity" className="sound-select" value={reportSeverity} onChange={(event) => setReportSeverity(Number(event.target.value))}>
+            <option value={1}>{t.low}</option>
+            <option value={2}>{t.medium}</option>
+            <option value={3}>{t.high}</option>
           </select>
 
           <label className="field-label" htmlFor="report-latitude">{t.reportLocation}</label>
@@ -1721,32 +1724,48 @@ function App() {
           <label className="field-label" htmlFor="report-description">{t.description}</label>
           <textarea id="report-description" className="report-description" value={reportDescription} onChange={(event) => setReportDescription(event.target.value)} placeholder={t.descriptionPlaceholder} rows={3} />
 
+          <label className="field-label" htmlFor="report-photo">{t.optionalPhoto}</label>
+          <input id="report-photo" className="sound-select" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setReportPhoto(event.target.files?.[0] || null)} />
+          {reportPhoto && <small>{reportPhoto.name}</small>}
+
           {reportStatus && <p className="report-status" role="status">{reportStatus}</p>}
           <div className="report-form-actions">
-            <button type="button" className="report-save-button" onClick={saveLocalReport}>{t.submitReport}</button>
+            <button type="button" className="report-save-button" onClick={() => void saveLocalReport()} disabled={!session}>{t.submitReport}</button>
             <button type="button" className="report-cancel-button" onClick={() => { setIsReportOpen(false); setReportStatus(''); }}>{t.cancelReport}</button>
           </div>
 
           <div className="local-reports">
             <h3>{t.savedReports} ({localReports.length})</h3>
-            {localReports.length === 0 ? (
+            {communityError && <p className="report-status" role="alert">{communityError}</p>}
+            {!session ? (
+              <p>{t.signInRequired}</p>
+            ) : localReports.length === 0 ? (
               <p>{t.noReports}</p>
             ) : (
-              localReports.map((report) => (
-                <article className="local-report-card" key={report.id}>
-                  <strong>{t.names[hazards.findIndex((item) => item.id === report.type)] || report.type}</strong>
-                  <span>{report.latitude.toFixed(6)}, {report.longitude.toFixed(6)}</span>
-                  {report.description && <p>{report.description}</p>}
-                  <small>{new Date(report.createdAt).toLocaleString(language === 'ar' ? 'ar-TN' : language === 'fr' ? 'fr-TN' : 'en-GB')}</small>
-                  <p><strong>{t.verificationCounts}:</strong> {t.confirmExists}: {report.confirmations || 0} · {t.markGone}: {report.notPresentVotes || 0}</p>
-                  {report.localVote && <small>{report.localVote === 'exists' ? t.yourVoteExists : t.yourVoteGone}</small>}
-                  <div className="report-form-actions">
-                    <button type="button" onClick={() => voteOnLocalReport(report.id, 'exists')} disabled={report.localVote === 'exists'}>{t.confirmExists}</button>
-                    <button type="button" onClick={() => voteOnLocalReport(report.id, 'gone')} disabled={report.localVote === 'gone'}>{t.markGone}</button>
-                  </div>
-                  <button type="button" className="local-report-delete" onClick={() => deleteLocalReport(report.id)}>{t.deleteReport}</button>
-                </article>
-              ))
+              localReports.map((report) => {
+                const myVote = communityVotes.find((vote) => vote.hazard_id === report.id && vote.voter_id === session.user.id)?.vote;
+                const isReporter = report.reporter_id === session.user.id;
+                const reporterName = communityProfiles.find((profile) => profile.id === report.reporter_id)?.display_name || t.communityMember;
+                return (
+                  <article className="local-report-card" key={report.id}>
+                    <strong>{report.hazard_type === 'dodan' ? t.names[0] : t.names[1]}</strong>
+                    <span>{report.latitude.toFixed(6)}, {report.longitude.toFixed(6)}</span>
+                    <small>{t.reportedBy}: {reporterName}</small>
+                    <small>{t.severity}: {report.severity === 1 ? t.low : report.severity === 3 ? t.high : t.medium}</small>
+                    <small>{t.state}: {report.state}/5 · {report.state === 5 ? t.confirmed : t.unconfirmed}</small>
+                    {report.description && <p>{report.description}</p>}
+                    {report.photo_url && <img className="report-photo-preview" src={report.photo_url} alt={t.reportPhotoAlt} loading="lazy" />}
+                    <small>{new Date(report.created_at).toLocaleString(language === 'ar' ? 'ar-TN' : language === 'fr' ? 'fr-TN' : 'en-GB')}</small>
+                    {!isReporter && (
+                      <div className="report-form-actions">
+                        <button type="button" onClick={() => void voteOnLocalReport(report.id, 'exists')} disabled={myVote === 'exists'}>{myVote === 'exists' ? t.votedExists : t.confirmExists}</button>
+                        <button type="button" onClick={() => void voteOnLocalReport(report.id, 'gone')} disabled={myVote === 'gone'}>{myVote === 'gone' ? t.votedGone : t.markGone}</button>
+                      </div>
+                    )}
+                    {isReporter && <button type="button" className="local-report-delete" onClick={() => void deleteLocalReport(report.id)}>{t.deleteReport}</button>}
+                  </article>
+                );
+              })
             )}
           </div>
         </section>
