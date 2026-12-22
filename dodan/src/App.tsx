@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import roadIcon from './assets/icons/road.png';
-import dodanIcon from './assets/icons/dodan.png';
-import holeIcon from './assets/icons/hole.png';
 import previewIcon from './assets/icons/preview.png';
 import AuthPanel from './AuthPanel';
 import { getCurrentSession, type AuthSession } from './supabaseClient';
@@ -427,7 +425,7 @@ function HazardIcon({ id }: { id: string }) {
   return (
     <img
       className="hazard-drawing"
-      src={id === "dodan" ? dodanIcon : holeIcon}
+      src={roadIcon}
       alt=""
       aria-hidden="true"
     />
