@@ -750,11 +750,13 @@ function App() {
 
   const [sounds, setSounds] = useState<Record<string, SoundId>>(
     Object.fromEntries(
-      hazards.map((h) => [
-        h.id,
-        (localStorage.getItem(`dodan-sound-${h.id}`) as SoundId) ||
-          h.defaultSound,
-      ])
+      hazards.map((h) => {
+        const savedSound = localStorage.getItem(`dodan-sound-${h.id}`) as SoundId | null;
+        return [
+          h.id,
+          savedSound === 'sound12' ? h.defaultSound : savedSound || h.defaultSound,
+        ];
+      })
     ) as Record<string, SoundId>
   );
 
