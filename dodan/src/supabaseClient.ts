@@ -187,8 +187,44 @@ export async function signOut(session: AuthSession | null): Promise<void> {
 
 export async function restoreSession(): Promise<AuthSession | null> {
   const callbackUrl = new URL(window.location.href);
+  const fragment = new URLSearchParams(callbackUrl.hash.replace(/^#/, ''));
   const authCode = callbackUrl.searchParams.get('code');
-  const oauthError = callbackUrl.searchParams.get('error_description') || callbackUrl.searchParams.get('error');
+  const fragmentAccessToken = fragment.get('access_token');
+  const fragmentRefreshToken = fragment.get('refresh_token');
+  const oauthError =
+    callbackUrl.searchParams.get('error_description') ||
+    callbackUrl.searchParams.get('error') ||
+    fragment.get('error_description') ||
+    fragment.get('error');
+
+  // Supabase's implicit-flow magic links return tokens in the URL fragment.
+  // The fragment is browser-only, so read it here and remove it from the address bar.
+  if (fragmentAccessToken && fragmentRefreshToken) {
+    window.history.replaceState({}, document.title, callbackUrl.pathname + callbackUrl.search);
+    localStorage.removeItem(OAUTH_VERIFIER_KEY);
+
+    const expiresIn = Number(fragment.get('expires_in') || 3600);
+    const expiresAt = Number(fragment.get('expires_at') || 0) ||
+      Math.floor(Date.now() / 1000) + expiresIn;
+
+    try {
+      const userResult = await authRequest('user', undefined, fragmentAccessToken);
+      const user = userResult as unknown as AuthUser;
+      if (!user.id) throw new Error('Supabase did not return a valid user.');
+
+      const session: AuthSession = {
+        access_token: fragmentAccessToken,
+        refresh_token: fragmentRefreshToken,
+        expires_at: expiresAt,
+        user,
+      };
+      saveSession(session);
+      return session;
+    } catch (reason) {
+      saveSession(null);
+      throw reason;
+    }
+  }
 
   if (authCode) {
     const verifier = localStorage.getItem(OAUTH_VERIFIER_KEY);
@@ -212,9 +248,7 @@ export async function restoreSession(): Promise<AuthSession | null> {
   }
 
   if (oauthError) {
-    callbackUrl.searchParams.delete('error');
-    callbackUrl.searchParams.delete('error_description');
-    window.history.replaceState({}, document.title, callbackUrl.pathname + callbackUrl.search + callbackUrl.hash);
+    window.history.replaceState({}, document.title, callbackUrl.pathname + callbackUrl.search);
     throw new Error(oauthError);
   }
 
