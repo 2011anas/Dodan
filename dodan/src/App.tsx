@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import roadIcon from './assets/icons/road.png';
+import correctedDodanIcon from './assets/icons/corrected dodan sign.png';
 import previewIcon from './assets/icons/preview.png';
 import AuthPanel from './AuthPanel';
 import { getCurrentSession, type AuthSession } from './supabaseClient';
@@ -425,7 +426,7 @@ function HazardIcon() {
   return (
     <img
       className="hazard-drawing"
-      src={roadIcon}
+      src={correctedDodanIcon}
       alt=""
       aria-hidden="true"
     />
