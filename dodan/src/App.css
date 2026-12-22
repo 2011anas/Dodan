@@ -1019,7 +1019,7 @@ footer {
 /* Sign-in method selector */
 .auth-methods {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 7px;
   margin: 14px 0;
 }
@@ -1081,4 +1081,120 @@ footer {
 .auth-passkey button:disabled {
   opacity: .6;
   cursor: wait;
+}
+
+
+/* Refined community actions */
+.photo-upload-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 13px 16px;
+  border: 1.5px dashed #a8b83b;
+  border-radius: 12px;
+  background: #f7f8ed;
+  color: #43502b;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.photo-upload-button:hover {
+  background: #eff2dc;
+  border-color: #87972c;
+  transform: translateY(-1px);
+}
+.photo-upload-button svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.photo-upload-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.photo-upload-button:focus-within {
+  outline: 3px solid #dce5a0;
+  outline-offset: 2px;
+}
+.photo-selected-name {
+  display: block;
+  margin-top: 7px;
+  color: #59634b;
+  overflow-wrap: anywhere;
+}
+.local-report-card .report-form-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 8px;
+}
+.confirm-hazard-button,
+.hazard-gone-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 43px;
+  padding: 10px 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.confirm-hazard-button {
+  background: #eaf2dc;
+  border-color: #d4e3b9;
+  color: #3e612d;
+}
+.confirm-hazard-button:hover:not(:disabled) {
+  background: #dcebc9;
+  box-shadow: 0 4px 12px #496a2518;
+  transform: translateY(-1px);
+}
+.hazard-gone-button {
+  background: #fff1ec;
+  border-color: #f0d5ca;
+  color: #a34b37;
+}
+.hazard-gone-button:hover:not(:disabled) {
+  background: #fbe2d9;
+  box-shadow: 0 4px 12px #8d392018;
+  transform: translateY(-1px);
+}
+.confirm-hazard-button:disabled,
+.hazard-gone-button:disabled {
+  opacity: .68;
+  cursor: default;
+  box-shadow: none;
+  transform: none;
+}
+.auth-methods button {
+  min-height: 42px;
+}
+.auth-google .google-mark {
+  font-size: 18px;
+}
+@media (max-width: 360px) {
+  .local-report-card .report-form-actions {
+    grid-template-columns: 1fr;
+  }
 }
