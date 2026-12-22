@@ -4,7 +4,6 @@ import roadIcon from './assets/icons/road.png';
 import dodanIcon from './assets/icons/dodan.png';
 import holeIcon from './assets/icons/hole.png';
 import previewIcon from './assets/icons/preview.png';
-import monitoringIcon from './assets/icons/monitoring.png';
 import AuthPanel from './AuthPanel';
 import { getCurrentSession, type AuthSession } from './supabaseClient';
 import { castHazardVote, createHazard, deleteOwnHazard, loadCommunityData, uploadHazardPhoto, type CommunityHazard, type CommunityProfile, type HazardVote } from './dodanApi';
@@ -137,11 +136,11 @@ const translations = {
     volume: 'Volume',
     sound: 'Notification sound',
     report: 'REPORT A DODAN OR HOLE',
-    start: 'START MONITORING',
+    start: 'START DRIVING',
     heroTag: "TUNISIAN ROAD SAFETY COMPANION",
     eyebrow: "01 / PERSONALIZE",
     gpsTitle: "GPS LOCATION",
-    gpsDescription: "GPS tracking starts automatically when you press START MONITORING. The coordinates below show your live device location.",
+    gpsDescription: "GPS tracking starts automatically when you press START DRIVING. The coordinates below show your live device location.",
     stopGps: "Stop GPS tracking",
     latitude: "Latitude",
     longitude: "Longitude",
@@ -230,11 +229,11 @@ const translations = {
     volume: 'Volume',
     sound: 'Son de notification',
     report: 'SIGNALER UN DODAN OU UN TROU',
-    start: 'DÉMARRER LE SUIVI',
+    start: 'COMMENCER À CONDUIRE',
     heroTag: "VOTRE COMPAGNON DE SÉCURITÉ ROUTIÈRE",
     eyebrow: "01 / PERSONNALISATION",
     gpsTitle: "POSITION GPS",
-    gpsDescription: "Le suivi GPS démarre automatiquement lorsque vous appuyez sur DÉMARRER LA SURVEILLANCE. Les coordonnées ci-dessous indiquent votre position en direct.",
+    gpsDescription: "Le suivi GPS démarre automatiquement lorsque vous appuyez sur COMMENCER À CONDUIRE. Les coordonnées ci-dessous indiquent votre position en direct.",
     stopGps: "Arrêter le suivi GPS",
     latitude: "Latitude",
     longitude: "Longitude",
@@ -323,11 +322,11 @@ const translations = {
     volume: 'مستوى الصوت',
     sound: 'صوت التنبيه',
     report: 'الإبلاغ عن مطب أو حفرة',
-    start: 'ابدأ المتابعة',
+    start: 'ابدأ القيادة',
     heroTag: "رفيقك للسلامة على الطرقات في تونس",
     eyebrow: "01 / التخصيص",
     gpsTitle: "الموقع عبر GPS",
-    gpsDescription: "يبدأ تتبّع GPS تلقائيًا عند الضغط على زر بدء المراقبة. تعرض الإحداثيات أدناه موقع جهازك المباشر.",
+    gpsDescription: "يبدأ تتبّع GPS تلقائيًا عند الضغط على زر ابدأ القيادة. تعرض الإحداثيات أدناه موقع جهازك المباشر.",
     stopGps: "إيقاف تتبّع GPS",
     latitude: "خط العرض",
     longitude: "خط الطول",
@@ -1498,7 +1497,7 @@ function App() {
             lastWarningLevelsRef.current = {};
           }}
         >
-          <img className="monitoring-icon" src={monitoringIcon} alt="" aria-hidden="true" /> {t.start}
+          <img className="monitoring-icon" src={previewIcon} alt="" aria-hidden="true" /> {t.start}
         </button>
       </section>
 
