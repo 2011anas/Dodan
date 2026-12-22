@@ -1014,3 +1014,43 @@ footer {
   font-weight: 800;
   white-space: nowrap;
 }
+
+
+/* Sign-in method selector */
+.auth-methods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 14px 0;
+}
+.auth-methods button {
+  border: 1px solid #deded7;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  color: #62685e;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.auth-methods button.active {
+  border-color: #a8b83b;
+  background: #f3f5e8;
+  color: #43502b;
+}
+.auth-switch {
+  margin: 2px 0 0;
+  color: #777d72;
+  font-size: 11px;
+}
+.auth-switch button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #64772c;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
