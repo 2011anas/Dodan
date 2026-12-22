@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 468">
-  <path d="M204 18 Q256 -18 308 18 Q321 27 331 47 L505 412 Q520 444 487 462 Q478 467 461 467 H51 Q34 467 25 462 Q-8 444 7 412 L181 47 Q191 27 204 18Z" fill="#ffe900" stroke="#171717" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M211 37 Q256 5 301 37 Q312 45 320 62 L486 410 Q498 434 474 446 Q467 450 454 450 H58 Q45 450 38 446 Q14 434 26 410 L192 62 Q200 45 211 37Z" fill="#ed1018"/>
-  <path d="M226 67 Q256 48 286 67 Q295 73 302 87 L453 395 Q460 410 444 416 H68 Q52 410 59 395 L210 87 Q217 73 226 67Z" fill="#ffeb00"/>
-  <!-- Speed bump: 15-unit-wide (relative to 1/26 triangle side), 1-unit-high bar with a semicircular 15-unit-diameter hump -->
-  <path d="M106 340 H406 V360 H106 Z" fill="#080808"/>
-  <path d="M106 340 A150 150 0 0 1 406 340 Z" fill="#080808"/>
-</svg>
