@@ -1,7 +1,18 @@
+import { createClient } from '@supabase/supabase-js';
+
 export const SUPABASE_URL = 'https://dnwglysbteltnvrlillx.supabase.co';
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_IE6n8MeiNnAeXZAHMFdmpg_ka0_Hyy0';
 
 const SESSION_STORAGE_KEY = 'dodan-supabase-session';
+
+const passkeyClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+    experimental: { passkey: true },
+  },
+});
 
 export type AuthUser = {
   id: string;
@@ -181,8 +192,37 @@ export async function signOut(session: AuthSession | null): Promise<void> {
       await authRequest('logout', {}, session.access_token);
     }
   } finally {
+    await passkeyClient.auth.signOut({ scope: 'local' }).catch(() => undefined);
     saveSession(null);
   }
+}
+
+export async function registerPasskey(session: AuthSession): Promise<void> {
+  const { error: sessionError } = await passkeyClient.auth.setSession({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+  });
+  if (sessionError) throw sessionError;
+
+  const { error } = await passkeyClient.auth.registerPasskey();
+  if (error) throw error;
+}
+
+export async function signInWithPasskey(): Promise<AuthSession> {
+  const { data, error } = await passkeyClient.auth.signInWithPasskey();
+  if (error) throw error;
+  if (!data.session || !data.user) {
+    throw new Error('Passkey sign-in did not return a valid session.');
+  }
+
+  const session: AuthSession = {
+    access_token: data.session.access_token,
+    refresh_token: data.session.refresh_token,
+    expires_at: data.session.expires_at ?? Math.floor(Date.now() / 1000) + data.session.expires_in,
+    user: data.user as AuthUser,
+  };
+  saveSession(session);
+  return session;
 }
 
 export async function restoreSession(): Promise<AuthSession | null> {
