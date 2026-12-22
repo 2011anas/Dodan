@@ -343,7 +343,7 @@ const translations = {
     remove: "حذف",
     tone: "نغمة",
     soundSettings: "إعدادات الأصوات",
-    reportComing: "ستُضاف ميزة الإبلاغ في المرحلة الرابعة.",
+    reportComing: "أبلغ المجتمع عن المطبات والحفر.",
     reportTitle: "الإبلاغ عن خطر على الطريق",
     reportTypeLabel: "نوع الخطر",
     reportLocation: "موقع الخطر",
@@ -482,7 +482,14 @@ function calculateDistance(
 
 
 function App() {
-  const [language, setLanguage] = useState<Language>('en');
+  const [language, setLanguage] = useState<Language>(() => {
+    const saved = localStorage.getItem('dodan-language');
+    return saved === 'fr' || saved === 'ar' ? saved : 'en';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('dodan-language', language);
+  }, [language]);
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [reportType, setReportType] = useState<'dodan' | 'hole'>('dodan');
   const [reportLatitude, setReportLatitude] = useState('');
@@ -604,9 +611,20 @@ function App() {
     });
   }, [sounds]);
 
-  const [volumes, setVolumes] = useState<Record<string, number>>(
-    Object.fromEntries(hazards.map((h) => [h.id, 75]))
+  const [volumes, setVolumes] = useState<Record<string, number>>(() =>
+    Object.fromEntries(
+      hazards.map((hazard) => {
+        const saved = Number(localStorage.getItem(`dodan-volume-${hazard.id}`));
+        return [hazard.id, Number.isFinite(saved) && saved >= 1 && saved <= 100 ? saved : 75];
+      })
+    )
   );
+
+  useEffect(() => {
+    Object.entries(volumes).forEach(([hazardId, volume]) => {
+      localStorage.setItem(`dodan-volume-${hazardId}`, String(volume));
+    });
+  }, [volumes]);
 
   const [customSounds, setCustomSounds] = useState<
     Record<string, CustomSound[]>
@@ -1055,7 +1073,7 @@ function App() {
     );
 
     if (played) {
-      lastWarningLevelsRef.current[hazard.id] = warningLevel;
+      lastWarningLevelsRef.current[hazard.id] = Math.max(\n        lastWarningLevelsRef.current[hazard.id] || 0,\n        warningLevel\n      );
     }
 
     if (pendingWarningLevelsRef.current[hazard.id] === warningLevel) {
@@ -1164,7 +1182,7 @@ function App() {
           <span className={language === 'ar' ? 'arabic-slogan' : ''}>{t.subtitle}</span>
         </h1>
 
-        {language === 'ar' ? null : <p>{t.subtitle}</p>}
+
 
         <div className="road-decoration" aria-hidden="true">🛣️</div>
       </section>
