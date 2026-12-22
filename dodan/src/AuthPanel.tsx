@@ -3,73 +3,106 @@ import {
   restoreSession,
   getCurrentSession,
   sendEmailMagicLink,
-  signInWithOAuth,
+  signIn,
+  signUp,
   signOut,
   type AuthSession,
 } from './supabaseClient';
 
 type Language = 'en' | 'fr' | 'ar';
+type SignInMethod = 'link' | 'password';
+type PasswordMode = 'signin' | 'signup';
 
 const labels = {
   en: {
     account: 'ACCOUNT',
-    getStarted: 'Create your Dodan account',
-    intro: 'Enter your email. New users are registered automatically; returning users are signed in.',
-    name: 'Display name (new users)',
+    getStarted: 'Welcome to Dodan',
+    intro: 'Choose how you want to sign in or create your account.',
+    name: 'Display name',
     email: 'Email address',
+    password: 'Password',
+    emailLink: 'Email link',
+    passwordMethod: 'Password',
     continue: 'Continue with email',
     sending: 'Sending link...',
     checkEmail: 'Check your email',
-    sent: 'We sent you a secure sign-in link. Open it on this device to finish signing in.',
+    sent: 'We sent you a secure sign-in link. Open the newest email on this device to finish signing in.',
     sendAgain: 'Send another link',
+    signIn: 'Sign in',
+    createAccount: 'Create account',
+    creating: 'Creating account...',
+    signingIn: 'Signing in...',
+    newAccount: 'New to Dodan?',
+    existingAccount: 'Already have an account?',
+    switchToSignUp: 'Create an account',
+    switchToSignIn: 'Sign in instead',
     signedIn: 'Signed in',
     signOut: 'Sign out',
-    continueGoogle: 'Continue with Google',
-    continueApple: 'Continue with Apple',
-    or: 'or',
     required: 'Please enter a valid email address.',
+    passwordRequired: 'Please enter your password.',
     checking: 'Checking for a saved sign-in...',
     linkFailed: 'Could not send the sign-in link. Please try again.',
+    accountCreated: 'Your account was created. Check your email if confirmation is required.',
   },
   fr: {
     account: 'COMPTE',
-    getStarted: 'Créer votre compte Dodan',
-    intro: 'Saisissez votre e-mail. Les nouveaux utilisateurs sont inscrits automatiquement et les autres sont connectés.',
-    name: 'Nom affiché (nouveaux utilisateurs)',
+    getStarted: 'Bienvenue sur Dodan',
+    intro: 'Choisissez comment vous connecter ou créer votre compte.',
+    name: 'Nom affiché',
     email: 'Adresse e-mail',
+    password: 'Mot de passe',
+    emailLink: 'Lien par e-mail',
+    passwordMethod: 'Mot de passe',
     continue: 'Continuer avec e-mail',
     sending: 'Envoi du lien...',
     checkEmail: 'Consultez votre e-mail',
-    sent: 'Nous avons envoyé un lien sécurisé. Ouvrez-le sur cet appareil pour vous connecter.',
+    sent: 'Nous avons envoyé un lien sécurisé. Ouvrez le dernier e-mail sur cet appareil.',
     sendAgain: 'Renvoyer un lien',
+    signIn: 'Se connecter',
+    createAccount: 'Créer un compte',
+    creating: 'Création du compte...',
+    signingIn: 'Connexion...',
+    newAccount: 'Nouveau sur Dodan ?',
+    existingAccount: 'Vous avez déjà un compte ?',
+    switchToSignUp: 'Créer un compte',
+    switchToSignIn: 'Se connecter',
     signedIn: 'Connecté',
     signOut: 'Se déconnecter',
-    continueGoogle: 'Continuer avec Google',
-    continueApple: 'Continuer avec Apple',
-    or: 'ou',
     required: 'Veuillez saisir une adresse e-mail valide.',
+    passwordRequired: 'Veuillez saisir votre mot de passe.',
     checking: 'Vérification de la session enregistrée...',
     linkFailed: 'Impossible d’envoyer le lien. Veuillez réessayer.',
+    accountCreated: 'Votre compte a été créé. Vérifiez votre e-mail si une confirmation est requise.',
   },
   ar: {
     account: 'الحساب',
-    getStarted: 'إنشاء حساب دودان',
-    intro: 'أدخل بريدك الإلكتروني. سيتم إنشاء حساب جديد تلقائيًا أو تسجيل دخولك إلى حسابك الحالي.',
-    name: 'الاسم الظاهر (للمستخدمين الجدد)',
+    getStarted: 'مرحبًا بك في دودان',
+    intro: 'اختر طريقة تسجيل الدخول أو إنشاء حسابك.',
+    name: 'الاسم الظاهر',
     email: 'البريد الإلكتروني',
+    password: 'كلمة المرور',
+    emailLink: 'رابط عبر البريد',
+    passwordMethod: 'كلمة المرور',
     continue: 'المتابعة بالبريد الإلكتروني',
     sending: 'جارٍ إرسال الرابط...',
     checkEmail: 'تحقق من بريدك الإلكتروني',
-    sent: 'أرسلنا رابط تسجيل دخول آمنًا. افتحه على هذا الجهاز لإكمال تسجيل الدخول.',
+    sent: 'أرسلنا رابطًا آمنًا. افتح أحدث رسالة على هذا الجهاز لإكمال تسجيل الدخول.',
     sendAgain: 'إرسال رابط آخر',
+    signIn: 'تسجيل الدخول',
+    createAccount: 'إنشاء حساب',
+    creating: 'جارٍ إنشاء الحساب...',
+    signingIn: 'جارٍ تسجيل الدخول...',
+    newAccount: 'جديد في دودان؟',
+    existingAccount: 'لديك حساب بالفعل؟',
+    switchToSignUp: 'إنشاء حساب',
+    switchToSignIn: 'تسجيل الدخول',
     signedIn: 'تم تسجيل الدخول',
     signOut: 'تسجيل الخروج',
-    continueGoogle: 'المتابعة باستخدام Google',
-    continueApple: 'المتابعة باستخدام Apple',
-    or: 'أو',
     required: 'يرجى إدخال بريد إلكتروني صحيح.',
+    passwordRequired: 'يرجى إدخال كلمة المرور.',
     checking: 'جارٍ التحقق من تسجيل الدخول المحفوظ...',
     linkFailed: 'تعذر إرسال رابط تسجيل الدخول. حاول مرة أخرى.',
+    accountCreated: 'تم إنشاء حسابك. تحقق من بريدك الإلكتروني إذا كان التأكيد مطلوبًا.',
   },
 };
 
@@ -79,6 +112,9 @@ export default function AuthPanel({ language }: { language: Language }) {
   const [authReady, setAuthReady] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [method, setMethod] = useState<SignInMethod>('link');
+  const [passwordMode, setPasswordMode] = useState<PasswordMode>('signin');
   const [loading, setLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
   const [message, setMessage] = useState('');
@@ -98,8 +134,6 @@ export default function AuthPanel({ language }: { language: Language }) {
       }
     });
 
-    // A magic link may open in another tab. When that tab saves the
-    // authenticated session, update this original Dodan tab automatically.
     function handleSessionStorage(event: StorageEvent) {
       if (event.key !== 'dodan-supabase-session') return;
       const updatedSession = getCurrentSession();
@@ -119,14 +153,19 @@ export default function AuthPanel({ language }: { language: Language }) {
     };
   }, []);
 
+  function validEmail() {
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError(t.required);
+      return false;
+    }
+    return true;
+  }
+
   async function handleEmailSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage('');
     setError('');
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError(t.required);
-      return;
-    }
+    if (!validEmail()) return;
 
     setLoading(true);
     try {
@@ -135,6 +174,36 @@ export default function AuthPanel({ language }: { language: Language }) {
       setMessage(t.sent);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : t.linkFailed);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handlePasswordSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage('');
+    setError('');
+    if (!validEmail()) return;
+    if (!password) {
+      setError(t.passwordRequired);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      if (passwordMode === 'signup') {
+        const result = await signUp(email.trim(), password, displayName.trim());
+        if (result.session) {
+          setSession(result.session);
+        } else {
+          setMessage(t.accountCreated);
+        }
+      } else {
+        const signedInSession = await signIn(email.trim(), password);
+        setSession(signedInSession);
+      }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Authentication failed.');
     } finally {
       setLoading(false);
     }
@@ -149,21 +218,11 @@ export default function AuthPanel({ language }: { language: Language }) {
       setEmailSent(false);
       setMessage('');
       setEmail('');
+      setPassword('');
       setDisplayName('');
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not sign out.');
     } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleOAuth(provider: 'google' | 'apple') {
-    setLoading(true);
-    setError('');
-    try {
-      await signInWithOAuth(provider);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Sign-in failed.');
       setLoading(false);
     }
   }
@@ -193,46 +252,62 @@ export default function AuthPanel({ language }: { language: Language }) {
           <>
             <h3>{emailSent ? t.checkEmail : t.getStarted}</h3>
             {!emailSent && <p className="auth-intro">{t.intro}</p>}
-            <div className="auth-social">
-              <button type="button" className="auth-social-button" onClick={() => void handleOAuth('google')} disabled={loading}>
-                <span className="google-mark" aria-hidden="true">G</span>
-                {t.continueGoogle}
-              </button>
-              <button type="button" className="auth-social-button" onClick={() => void handleOAuth('apple')} disabled={loading}>
-                <span className="apple-mark" aria-hidden="true">●</span>
-                {t.continueApple}
-              </button>
-            </div>
-            <div className="auth-divider"><span>{t.or}</span></div>
-            <form className="auth-form" onSubmit={handleEmailSubmit}>
-              {!emailSent && (
-                <>
+            {!emailSent && (
+              <div className="auth-methods">
+                <button type="button" className={method === 'link' ? 'active' : ''} onClick={() => { setMethod('link'); setError(''); setMessage(''); }}>
+                  {t.emailLink}
+                </button>
+                <button type="button" className={method === 'password' ? 'active' : ''} onClick={() => { setMethod('password'); setError(''); setMessage(''); }}>
+                  {t.passwordMethod}
+                </button>
+              </div>
+            )}
+            {method === 'link' ? (
+              <form className="auth-form" onSubmit={handleEmailSubmit}>
+                {!emailSent && (
+                  <>
+                    <label>
+                      {t.name}
+                      <input autoComplete="name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={50} />
+                    </label>
+                    <label>
+                      {t.email}
+                      <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+                    </label>
+                  </>
+                )}
+                {emailSent && <p>{email}</p>}
+                <button type="submit" disabled={loading}>
+                  {loading ? t.sending : emailSent ? t.sendAgain : t.continue}
+                </button>
+              </form>
+            ) : (
+              <form className="auth-form" onSubmit={handlePasswordSubmit}>
+                {passwordMode === 'signup' && (
                   <label>
                     {t.name}
-                    <input
-                      autoComplete="name"
-                      value={displayName}
-                      onChange={(event) => setDisplayName(event.target.value)}
-                      maxLength={50}
-                    />
+                    <input autoComplete="name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={50} />
                   </label>
-                  <label>
-                    {t.email}
-                    <input
-                      type="email"
-                      autoComplete="email"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      required
-                    />
-                  </label>
-                </>
-              )}
-              {emailSent && <p>{email}</p>}
-              <button type="submit" disabled={loading}>
-                {loading ? t.sending : emailSent ? t.sendAgain : t.continue}
-              </button>
-            </form>
+                )}
+                <label>
+                  {t.email}
+                  <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+                </label>
+                <label>
+                  {t.password}
+                  <input type="password" autoComplete={passwordMode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={6} />
+                </label>
+                <button type="submit" disabled={loading}>
+                  {loading ? (passwordMode === 'signup' ? t.creating : t.signingIn) : (passwordMode === 'signup' ? t.createAccount : t.signIn)}
+                </button>
+                <p className="auth-switch">
+                  {passwordMode === 'signup' ? t.existingAccount : t.newAccount}{' '}
+                  <button type="button" onClick={() => { setPasswordMode(passwordMode === 'signup' ? 'signin' : 'signup'); setError(''); setMessage(''); }}>
+                    {passwordMode === 'signup' ? t.switchToSignIn : t.switchToSignUp}
+                  </button>
+                </p>
+              </form>
+            )}
           </>
         )}
         {message && <p className="auth-message" role="status">{message}</p>}
