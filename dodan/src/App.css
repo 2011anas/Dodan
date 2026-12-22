@@ -1019,7 +1019,7 @@ footer {
 /* Sign-in method selector */
 .auth-methods {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
   margin: 14px 0;
 }
@@ -1053,4 +1053,32 @@ footer {
   font-weight: 800;
   text-decoration: underline;
   cursor: pointer;
+}
+
+
+.auth-passkey {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.auth-passkey p {
+  margin: 0;
+  color: #697166;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.auth-passkey button {
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 12px;
+  background: #d9e75a;
+  color: #273128;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.auth-passkey button:disabled {
+  opacity: .6;
+  cursor: wait;
 }
