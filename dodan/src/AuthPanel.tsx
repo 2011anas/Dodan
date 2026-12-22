@@ -130,7 +130,7 @@ export default function AuthPanel({ language }: { language: Language }) {
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [method, setMethod] = useState<SignInMethod>('link');
+  const [method, setMethod] = useState<SignInMethod>('passkey');
   const [passwordMode, setPasswordMode] = useState<PasswordMode>('signin');
   const [loading, setLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
