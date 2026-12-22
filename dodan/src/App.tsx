@@ -1073,7 +1073,10 @@ function App() {
     );
 
     if (played) {
-      lastWarningLevelsRef.current[hazard.id] = Math.max(\n        lastWarningLevelsRef.current[hazard.id] || 0,\n        warningLevel\n      );
+      lastWarningLevelsRef.current[hazard.id] = Math.max(
+        lastWarningLevelsRef.current[hazard.id] || 0,
+        warningLevel
+      );
     }
 
     if (pendingWarningLevelsRef.current[hazard.id] === warningLevel) {
