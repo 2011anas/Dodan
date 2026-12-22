@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   restoreSession,
+  getCurrentSession,
   sendEmailMagicLink,
   signInWithOAuth,
   signOut,
@@ -96,8 +97,25 @@ export default function AuthPanel({ language }: { language: Language }) {
         setAuthReady(true);
       }
     });
+
+    // A magic link may open in another tab. When that tab saves the
+    // authenticated session, update this original Dodan tab automatically.
+    function handleSessionStorage(event: StorageEvent) {
+      if (event.key !== 'dodan-supabase-session') return;
+      const updatedSession = getCurrentSession();
+      setSession(updatedSession);
+      setAuthReady(true);
+      if (updatedSession) {
+        setEmailSent(false);
+        setMessage('');
+        setError('');
+      }
+    }
+
+    window.addEventListener('storage', handleSessionStorage);
     return () => {
       active = false;
+      window.removeEventListener('storage', handleSessionStorage);
     };
   }, []);
 
