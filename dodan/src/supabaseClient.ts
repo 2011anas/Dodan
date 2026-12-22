@@ -1,5 +1,5 @@
-const SUPABASE_URL = 'https://dnwglysbteltnvrlillx.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_IE6n8MeiNnAeXZAHMFdmpg_ka0_Hyy0';
+export const SUPABASE_URL = 'https://dnwglysbteltnvrlillx.supabase.co';
+export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_IE6n8MeiNnAeXZAHMFdmpg_ka0_Hyy0';
 
 const SESSION_STORAGE_KEY = 'dodan-supabase-session';
 
@@ -63,6 +63,16 @@ function saveSession(session: AuthSession | null) {
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
   } else {
     localStorage.removeItem(SESSION_STORAGE_KEY);
+  }
+  window.dispatchEvent(new CustomEvent('dodan-auth-change', { detail: session }));
+}
+
+export function getCurrentSession(): AuthSession | null {
+  try {
+    const saved = localStorage.getItem(SESSION_STORAGE_KEY);
+    return saved ? JSON.parse(saved) as AuthSession : null;
+  } catch {
+    return null;
   }
 }
 
