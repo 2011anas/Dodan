@@ -8,11 +8,12 @@ import {
   signOut,
   registerPasskey,
   signInWithPasskey,
+  signInWithOAuth,
   type AuthSession,
 } from './supabaseClient';
 
 type Language = 'en' | 'fr' | 'ar';
-type SignInMethod = 'link' | 'password' | 'passkey';
+type SignInMethod = 'link' | 'password' | 'passkey' | 'google';
 type PasswordMode = 'signin' | 'signup';
 
 const labels = {
@@ -26,6 +27,9 @@ const labels = {
     emailLink: 'Email link',
     passwordMethod: 'Password',
     passkey: 'Passkey',
+    google: 'Google',
+    googleIntro: 'Use your Google account to sign in without waiting for an email or remembering another password.',
+    googleContinue: 'Continue with Google',
     passkeyIntro: 'Use a passkey saved on this device. First time here? Sign in with Email link or Password, then add a passkey from your account.',
     passkeySignIn: 'Continue with a passkey',
     addPasskey: 'Add a passkey',
@@ -61,6 +65,9 @@ const labels = {
     emailLink: 'Lien par e-mail',
     passwordMethod: 'Mot de passe',
     passkey: 'Clé d’accès',
+    google: 'Google',
+    googleIntro: 'Utilisez votre compte Google sans attendre un e-mail ni mémoriser un autre mot de passe.',
+    googleContinue: 'Continuer avec Google',
     passkeyIntro: 'Utilisez une clé d’accès enregistrée sur cet appareil. Première connexion ? Utilisez le lien e-mail ou le mot de passe, puis ajoutez une clé d’accès dans votre compte.',
     passkeySignIn: 'Continuer avec une clé d’accès',
     addPasskey: 'Ajouter une clé d’accès',
@@ -96,6 +103,9 @@ const labels = {
     emailLink: 'رابط عبر البريد',
     passwordMethod: 'كلمة المرور',
     passkey: 'مفتاح مرور',
+    google: 'Google',
+    googleIntro: 'استخدم حساب Google دون انتظار رسالة بريد إلكتروني أو تذكّر كلمة مرور أخرى.',
+    googleContinue: 'المتابعة باستخدام Google',
     passkeyIntro: 'استخدم مفتاح مرور محفوظًا على هذا الجهاز. أول مرة؟ سجّل الدخول عبر البريد أو كلمة المرور، ثم أضف مفتاح مرور من حسابك.',
     passkeySignIn: 'المتابعة باستخدام مفتاح المرور',
     addPasskey: 'إضافة مفتاح مرور',
@@ -226,6 +236,18 @@ export default function AuthPanel({ language }: { language: Language }) {
     }
   }
 
+  async function handleGoogleSignIn() {
+    setLoading(true);
+    setError('');
+    setMessage('');
+    try {
+      await signInWithOAuth('google');
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Google sign-in failed.');
+      setLoading(false);
+    }
+  }
+
   async function handlePasskeySignIn() {
     setLoading(true);
     setError('');
@@ -312,6 +334,9 @@ export default function AuthPanel({ language }: { language: Language }) {
                 <button type="button" className={method === 'passkey' ? 'active' : ''} onClick={() => { setMethod('passkey'); setError(''); setMessage(''); }}>
                   {t.passkey}
                 </button>
+                <button type="button" className={method === 'google' ? 'active' : ''} onClick={() => { setMethod('google'); setError(''); setMessage(''); }}>
+                  {t.google}
+                </button>
               </div>
             )}
             {method === 'link' ? (
@@ -359,6 +384,14 @@ export default function AuthPanel({ language }: { language: Language }) {
                   </button>
                 </p>
               </form>
+            ) : method === 'google' ? (
+              <div className="auth-passkey auth-google">
+                <p>{t.googleIntro}</p>
+                <button type="button" onClick={() => void handleGoogleSignIn()} disabled={loading}>
+                  <span className="google-mark" aria-hidden="true">G</span>
+                  {loading ? '...' : t.googleContinue}
+                </button>
+              </div>
             ) : (
               <div className="auth-passkey">
                 <p>{t.passkeyIntro}</p>
