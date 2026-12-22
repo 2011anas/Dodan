@@ -28,7 +28,7 @@ jobs:
           cache-dependency-path: dodan/package-lock.json
       - name: Install dependencies
         working-directory: dodan
-        run: npm ci
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm ci
       - name: Build website
         working-directory: dodan
         run: npm run build
