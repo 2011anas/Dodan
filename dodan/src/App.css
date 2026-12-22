@@ -22,9 +22,11 @@ input {
 }
 
 .app {
-  max-width: 1150px;
-  margin: auto;
-  padding: 25px 35px;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 25px clamp(20px, 4vw, 72px);
   min-height: 100vh;
 }
 
@@ -151,8 +153,9 @@ input {
 
 .hazard-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
 }
 
 .hazard-card {
@@ -309,8 +312,8 @@ footer {
   }
 
   .hazard-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
   .hazard-card {
@@ -326,11 +329,6 @@ footer {
   }
 }
 
-@media (max-width: 370px) {
-  .hazard-grid {
-    grid-template-columns: 1fr;
-  }
-}
 
 /* Custom road illustrations */
 .sign {
