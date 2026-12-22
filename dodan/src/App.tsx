@@ -172,6 +172,7 @@ const translations = {
     medium: "Medium",
     high: "High",
     optionalPhoto: "Photo (optional)",
+    choosePhoto: "Choose a photo",
     reportPhotoAlt: "Reported hazard",
     reportedBy: "Reported by",
     communityMember: "Community member",
@@ -264,6 +265,7 @@ const translations = {
     medium: "Moyenne",
     high: "Élevée",
     optionalPhoto: "Photo (facultative)",
+    choosePhoto: "Choisir une photo",
     reportPhotoAlt: "Danger signalé",
     reportedBy: "Signalé par",
     communityMember: "Membre de la communauté",
@@ -359,6 +361,7 @@ const translations = {
     medium: "متوسطة",
     high: "مرتفعة",
     optionalPhoto: "صورة (اختيارية)",
+    choosePhoto: "اختر صورة",
     reportPhotoAlt: "الخطر المُبلّغ عنه",
     reportedBy: "أبلغ عنه",
     communityMember: "عضو المجتمع",
@@ -1453,8 +1456,12 @@ function App() {
           <textarea id="report-description" className="report-description" value={reportDescription} onChange={(event) => setReportDescription(event.target.value)} placeholder={t.descriptionPlaceholder} rows={3} />
 
           <label className="field-label" htmlFor="report-photo">{t.optionalPhoto}</label>
-          <input id="report-photo" className="sound-select" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setReportPhoto(event.target.files?.[0] || null)} />
-          {reportPhoto && <small>{reportPhoto.name}</small>}
+          <label className="photo-upload-button" htmlFor="report-photo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <span>{t.choosePhoto}</span>
+            <input id="report-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setReportPhoto(event.target.files?.[0] || null)} />
+          </label>
+          {reportPhoto && <small className="photo-selected-name">{reportPhoto.name}</small>}
 
           {reportStatus && <p className="report-status" role="status">{reportStatus}</p>}
           <div className="report-form-actions">
@@ -1486,8 +1493,8 @@ function App() {
                     <small>{new Date(report.created_at).toLocaleString(language === 'ar' ? 'ar-TN' : language === 'fr' ? 'fr-TN' : 'en-GB')}</small>
                     {!isReporter && (
                       <div className="report-form-actions">
-                        <button type="button" onClick={() => void voteOnLocalReport(report.id, 'exists')} disabled={myVote === 'exists'}>{myVote === 'exists' ? t.votedExists : t.confirmExists}</button>
-                        <button type="button" onClick={() => void voteOnLocalReport(report.id, 'gone')} disabled={myVote === 'gone'}>{myVote === 'gone' ? t.votedGone : t.markGone}</button>
+                        <button type="button" className="confirm-hazard-button" onClick={() => void voteOnLocalReport(report.id, 'exists')} disabled={myVote === 'exists'}>{myVote === 'exists' ? t.votedExists : t.confirmExists}</button>
+                        <button type="button" className="hazard-gone-button" onClick={() => void voteOnLocalReport(report.id, 'gone')} disabled={myVote === 'gone'}>{myVote === 'gone' ? t.votedGone : t.markGone}</button>
                       </div>
                     )}
                     {isReporter && <button type="button" className="local-report-delete" onClick={() => void deleteLocalReport(report.id)}>{t.deleteReport}</button>}
