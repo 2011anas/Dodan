@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import roadIcon from './assets/icons/road.png';
-import dodanIcon from './assets/icons/dodan.png';
+import dodanIcon from './assets/icons/dodan.svg';
 import holeIcon from './assets/icons/hole.png';
 import previewIcon from './assets/icons/preview.png';
 import AuthPanel from './AuthPanel';
