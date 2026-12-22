@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
+import roadIcon from './assets/icons/road.png';
+import dodanIcon from './assets/icons/dodan.png';
+import holeIcon from './assets/icons/hole.png';
+import previewIcon from './assets/icons/preview.png';
+import monitoringIcon from './assets/icons/monitoring.png';
 import AuthPanel from './AuthPanel';
 import { getCurrentSession, type AuthSession } from './supabaseClient';
 import { castHazardVote, createHazard, deleteOwnHazard, loadCommunityData, uploadHazardPhoto, type CommunityHazard, type CommunityProfile, type HazardVote } from './dodanApi';
@@ -420,43 +425,14 @@ type CustomSound = {
 };
 
 function HazardIcon({ id }: { id: string }) {
-  const common = {
-    viewBox: "0 0 100 100",
-    className: "hazard-drawing",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 5,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true as const,
-  };
-
-  if (id === "dodan") {
-    return (
-      <svg {...common}>
-        <path d="M8 68 H30 Q38 68 42 55 Q46 42 54 42 Q62 42 66 55 Q70 68 78 68 H92" />
-        <path d="M8 82 H92" strokeDasharray="8 8" opacity=".45" />
-        <path d="M14 26 V42 M86 26 V42" opacity=".35" />
-        <path d="M34 24 L66 24" strokeWidth="3" opacity=".4" />
-        <circle cx="54" cy="42" r="4" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  }
-
-  if (id === "hole") {
-    return (
-      <svg {...common}>
-        <path d="M8 28 H34 M66 28 H92 M8 78 H30 M70 78 H92" opacity=".45" />
-        <path d="M12 48 L25 42 L31 52 L39 47 L45 57" />
-        <path d="M88 48 L75 42 L69 52 L61 47 L55 57" />
-        <path d="M28 65 Q34 49 50 51 Q68 49 74 65 Q68 82 50 83 Q32 82 28 65Z" fill="currentColor" opacity=".16" />
-        <path d="M28 65 Q34 49 50 51 Q68 49 74 65 Q68 82 50 83 Q32 82 28 65Z" />
-        <path d="M43 60 L50 68 L57 60" opacity=".65" />
-      </svg>
-    );
-  }
-
-  return null;
+  return (
+    <img
+      className="hazard-drawing"
+      src={id === "dodan" ? dodanIcon : holeIcon}
+      alt=""
+      aria-hidden="true"
+    />
+  );
 }
 
 function calculateDistance(
@@ -1190,7 +1166,7 @@ function App() {
 
 
 
-        <div className="road-decoration" aria-hidden="true">🛣️</div>
+        <img className="road-decoration" src={roadIcon} alt="" aria-hidden="true" />
       </section>
 
       <section className="settings">
@@ -1251,7 +1227,7 @@ function App() {
                   }
                   aria-label={t.previewSound}
                 >
-                  ▶
+                  <img src={previewIcon} alt="" aria-hidden="true" />
                 </button>
               </div>
 
@@ -1522,7 +1498,7 @@ function App() {
             lastWarningLevelsRef.current = {};
           }}
         >
-          <span>▶</span> {t.start}
+          <img className="monitoring-icon" src={monitoringIcon} alt="" aria-hidden="true" /> {t.start}
         </button>
       </section>
 
