@@ -6,11 +6,13 @@ import {
   signIn,
   signUp,
   signOut,
+  registerPasskey,
+  signInWithPasskey,
   type AuthSession,
 } from './supabaseClient';
 
 type Language = 'en' | 'fr' | 'ar';
-type SignInMethod = 'link' | 'password';
+type SignInMethod = 'link' | 'password' | 'passkey';
 type PasswordMode = 'signin' | 'signup';
 
 const labels = {
@@ -23,6 +25,11 @@ const labels = {
     password: 'Password',
     emailLink: 'Email link',
     passwordMethod: 'Password',
+    passkey: 'Passkey',
+    passkeyIntro: 'Sign in securely using a passkey saved on this device.',
+    passkeySignIn: 'Continue with a passkey',
+    addPasskey: 'Add a passkey',
+    passkeyAdded: 'Passkey added. You can now use it to sign in on this device.',
     continue: 'Continue with email',
     sending: 'Sending link...',
     checkEmail: 'Check your email',
@@ -53,6 +60,11 @@ const labels = {
     password: 'Mot de passe',
     emailLink: 'Lien par e-mail',
     passwordMethod: 'Mot de passe',
+    passkey: 'Clé d’accès',
+    passkeyIntro: 'Connectez-vous avec une clé d’accès enregistrée sur cet appareil.',
+    passkeySignIn: 'Continuer avec une clé d’accès',
+    addPasskey: 'Ajouter une clé d’accès',
+    passkeyAdded: 'Clé d’accès ajoutée. Vous pouvez maintenant l’utiliser sur cet appareil.',
     continue: 'Continuer avec e-mail',
     sending: 'Envoi du lien...',
     checkEmail: 'Consultez votre e-mail',
@@ -83,6 +95,11 @@ const labels = {
     password: 'كلمة المرور',
     emailLink: 'رابط عبر البريد',
     passwordMethod: 'كلمة المرور',
+    passkey: 'مفتاح مرور',
+    passkeyIntro: 'سجّل الدخول باستخدام مفتاح مرور محفوظ على هذا الجهاز.',
+    passkeySignIn: 'المتابعة باستخدام مفتاح المرور',
+    addPasskey: 'إضافة مفتاح مرور',
+    passkeyAdded: 'تمت إضافة مفتاح المرور. يمكنك استخدامه لتسجيل الدخول من هذا الجهاز.',
     continue: 'المتابعة بالبريد الإلكتروني',
     sending: 'جارٍ إرسال الرابط...',
     checkEmail: 'تحقق من بريدك الإلكتروني',
@@ -209,6 +226,35 @@ export default function AuthPanel({ language }: { language: Language }) {
     }
   }
 
+  async function handlePasskeySignIn() {
+    setLoading(true);
+    setError('');
+    setMessage('');
+    try {
+      const signedInSession = await signInWithPasskey();
+      setSession(signedInSession);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Passkey sign-in failed.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleRegisterPasskey() {
+    if (!session) return;
+    setLoading(true);
+    setError('');
+    setMessage('');
+    try {
+      await registerPasskey(session);
+      setMessage(t.passkeyAdded);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not add a passkey.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function handleSignOut() {
     setLoading(true);
     setError('');
@@ -244,6 +290,9 @@ export default function AuthPanel({ language }: { language: Language }) {
             <span className="auth-status">{t.signedIn}</span>
             <strong>{userName}</strong>
             {session.user.email && <small>{session.user.email}</small>}
+            <button type="button" onClick={() => void handleRegisterPasskey()} disabled={loading}>
+              {loading ? '...' : t.addPasskey}
+            </button>
             <button type="button" onClick={() => void handleSignOut()} disabled={loading}>
               {loading ? '...' : t.signOut}
             </button>
@@ -259,6 +308,9 @@ export default function AuthPanel({ language }: { language: Language }) {
                 </button>
                 <button type="button" className={method === 'password' ? 'active' : ''} onClick={() => { setMethod('password'); setError(''); setMessage(''); }}>
                   {t.passwordMethod}
+                </button>
+                <button type="button" className={method === 'passkey' ? 'active' : ''} onClick={() => { setMethod('passkey'); setError(''); setMessage(''); }}>
+                  {t.passkey}
                 </button>
               </div>
             )}
@@ -281,7 +333,7 @@ export default function AuthPanel({ language }: { language: Language }) {
                   {loading ? t.sending : emailSent ? t.sendAgain : t.continue}
                 </button>
               </form>
-            ) : (
+            ) : method === 'password' ? (
               <form className="auth-form" onSubmit={handlePasswordSubmit}>
                 {passwordMode === 'signup' && (
                   <label>
@@ -307,6 +359,13 @@ export default function AuthPanel({ language }: { language: Language }) {
                   </button>
                 </p>
               </form>
+            ) : (
+              <div className="auth-passkey">
+                <p>{t.passkeyIntro}</p>
+                <button type="button" onClick={() => void handlePasskeySignIn()} disabled={loading}>
+                  {loading ? '...' : t.passkeySignIn}
+                </button>
+              </div>
             )}
           </>
         )}
