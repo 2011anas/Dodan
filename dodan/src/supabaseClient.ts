@@ -116,6 +116,36 @@ export async function signInWithOAuth(provider: 'google' | 'apple'): Promise<voi
   window.location.assign(`${SUPABASE_URL}/auth/v1/authorize?${params.toString()}`);
 }
 
+export async function sendEmailMagicLink(
+  email: string,
+  displayName: string
+): Promise<void> {
+  const random = new Uint8Array(32);
+  crypto.getRandomValues(random);
+  const verifier = base64Url(random);
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  const challenge = base64Url(new Uint8Array(digest));
+  localStorage.setItem(OAUTH_VERIFIER_KEY, verifier);
+
+  const redirectTo = window.location.origin + window.location.pathname;
+  const params = new URLSearchParams({
+    redirect_to: redirectTo,
+    code_challenge: challenge,
+    code_challenge_method: 's256',
+  });
+
+  try {
+    await authRequest(`otp?${params.toString()}`, {
+      email,
+      create_user: true,
+      data: displayName.trim() ? { display_name: displayName.trim() } : {},
+    });
+  } catch (error) {
+    localStorage.removeItem(OAUTH_VERIFIER_KEY);
+    throw error;
+  }
+}
+
 export async function signUp(
   email: string,
   password: string,
