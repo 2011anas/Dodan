@@ -421,7 +421,7 @@ type CustomSound = {
   url: string;
 };
 
-function HazardIcon({ id }: { id: string }) {
+function HazardIcon() {
   return (
     <img
       className="hazard-drawing"
@@ -1181,7 +1181,7 @@ function App() {
               <div className="card-top">
                 <span className="card-number">0{index + 1}</span>
                 <span className={`sign sign-${hazard.id}`}>
-                  <HazardIcon id={hazard.id} />
+                  <HazardIcon />
                 </span>
               </div>
 
