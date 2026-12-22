@@ -1190,8 +1190,33 @@ footer {
 .auth-methods button {
   min-height: 42px;
 }
+.auth-google button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 46px;
+  padding: 11px 16px;
+  border: 1px solid #dadce0;
+  border-radius: 9px;
+  background: #fff;
+  color: #3c4043;
+  box-shadow: 0 1px 2px #00000012;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.auth-google button:hover:not(:disabled) {
+  background: #f8faff;
+  border-color: #c8d3e5;
+  box-shadow: 0 2px 5px #00000018;
+}
 .auth-google .google-mark {
-  font-size: 18px;
+  display: block;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
 }
 @media (max-width: 360px) {
   .local-report-card .report-form-actions {
