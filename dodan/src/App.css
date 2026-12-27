@@ -1252,3 +1252,24 @@ footer {
   color: #344334;
   border: 1px solid #d8dfcf;
 }
+
+
+/* Compact mobile header and clear active-driving status */
+.topbar { justify-content: flex-end; }
+.topbar-controls { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; width: 100%; }
+.topbar-controls .auth-panel { min-width: 0; }
+.gps-active-card { background: linear-gradient(135deg, #f8fae9, #ffffff); border: 1px solid #dce5a1; border-radius: 18px; padding: 22px; box-shadow: 0 10px 28px rgba(43, 55, 31, .07); }
+.gps-active-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.gps-active-heading h2 { margin: 0; font-size: 18px; letter-spacing: .03em; }
+.gps-live-dot { width: 11px; height: 11px; border-radius: 50%; background: #4b9c52; box-shadow: 0 0 0 5px rgba(75,156,82,.13); flex: 0 0 auto; }
+.gps-stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.gps-stats-grid div { min-width: 0; background: #fff; border: 1px solid #e8eadb; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 5px; }
+.gps-stats-grid small { color: #777d6b; font-size: 11px; }
+.gps-stats-grid strong { color: #293329; font-size: 14px; overflow-wrap: anywhere; }
+.stop-driving-button { background: #b83e35 !important; color: #fff !important; }
+.maps-link-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; align-items: center; }
+.maps-link-row .location-button { white-space: normal; }
+.auth-display-name-label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #596253; margin: 10px 0; }
+.auth-display-name-label input { width: 100%; border: 1px solid #deded5; border-radius: 9px; padding: 10px; font: inherit; color: #263128; }
+.auth-biometric-hint { font-size: 12px; color: #68715e; background: #f5f7ed; border-radius: 9px; padding: 10px; }
+@media (max-width: 520px) { .topbar { padding-bottom: 14px; } .topbar-controls { gap: 7px; flex-wrap: wrap; } .gps-stats-grid { grid-template-columns: 1fr; } .maps-link-row { grid-template-columns: 1fr; } .actions button { min-height: 48px; } }
