@@ -1244,3 +1244,11 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Separate entry point for browsing and verifying community hazards. */
+.actions .community-button {
+  background: #eef1e7;
+  color: #344334;
+  border: 1px solid #d8dfcf;
+}
