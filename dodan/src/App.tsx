@@ -5,7 +5,7 @@ import dodanSignIcon from './assets/icons/dodan-sign.png';
 import holeSignIcon from './assets/icons/hole-sign.png';
 import previewIcon from './assets/icons/preview.png';
 import AuthPanel from './AuthPanel';
-import { getCurrentSession, type AuthSession } from './supabaseClient';
+import { getCurrentSession, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, type AuthSession } from './supabaseClient';
 import { castHazardVote, createHazard, deleteOwnHazard, loadCommunityData, uploadHazardPhoto, type CommunityHazard, type CommunityProfile, type HazardVote } from './dodanApi';
 import beep1 from './sounds/beep1.mp3';
 import beep2 from './sounds/beep2.mp3';
@@ -144,6 +144,7 @@ const translations = {
     gpsDescription: "",
     googleMapsLink: "Google Maps link (optional)",
     applyMapsLink: "Use link location",
+    resolvingMapsLink: "Resolving link...",
     invalidMapsLink: "Could not read coordinates from that Google Maps link. Try copying the full place link.",
     drivingActive: "DODAN IS MONITORING",
     drivingReady: "GPS monitoring is active. Audio alerts only.",
@@ -247,6 +248,7 @@ const translations = {
     gpsDescription: "",
     googleMapsLink: "Lien Google Maps (facultatif)",
     applyMapsLink: "Utiliser le lieu du lien",
+    resolvingMapsLink: "Résolution du lien...",
     invalidMapsLink: "Impossible de lire les coordonnées de ce lien Google Maps. Copiez le lien complet du lieu.",
     drivingActive: "DODAN SURVEILLE VOTRE POSITION",
     drivingReady: "Le suivi GPS est actif. Alertes sonores uniquement.",
@@ -350,6 +352,7 @@ const translations = {
     gpsDescription: "",
     googleMapsLink: "رابط Google Maps (اختياري)",
     applyMapsLink: "استخدام موقع الرابط",
+    resolvingMapsLink: "جارٍ تحديد الموقع...",
     invalidMapsLink: "تعذّر استخراج الإحداثيات من رابط Google Maps. انسخ رابط المكان كاملًا.",
     drivingActive: "دودان يراقب موقعك",
     drivingReady: "تتبّع GPS نشط. التنبيهات صوتية فقط.",
@@ -501,6 +504,7 @@ function App() {
   const [reportLatitude, setReportLatitude] = useState('');
   const [reportLongitude, setReportLongitude] = useState('');
   const [reportMapsLink, setReportMapsLink] = useState('');
+  const [isResolvingMapsLink, setIsResolvingMapsLink] = useState(false);
   const [reportDescription, setReportDescription] = useState('');
   const [reportSeverity, setReportSeverity] = useState(2);
   const [reportPhoto, setReportPhoto] = useState<File | null>(null);
@@ -935,34 +939,40 @@ function App() {
 
   const t = translations[language];
 
-  const applyGoogleMapsLocation = () => {
+  const applyGoogleMapsLocation = async () => {
     const link = reportMapsLink.trim();
     if (!link) return;
-    let latitude: number | null = null;
-    let longitude: number | null = null;
-    const patterns = [
-      /@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,
-      /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,
-    ];
-    for (const pattern of patterns) {
-      const match = link.match(pattern);
-      if (match) { latitude = Number(match[1]); longitude = Number(match[2]); break; }
-    }
-    if (latitude === null || longitude === null) {
-      try {
-        const url = new URL(link);
-        const query = url.searchParams.get('q') || url.searchParams.get('query') || url.searchParams.get('destination');
-        const match = query?.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
-        if (match) { latitude = Number(match[1]); longitude = Number(match[2]); }
-      } catch { /* Invalid URL is handled below. */ }
-    }
-    if (latitude === null || longitude === null || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
-      setReportStatus(t.invalidMapsLink);
+    if (!session) {
+      setReportStatus(t.signInRequired);
       return;
     }
-    setReportLatitude(latitude.toFixed(6));
-    setReportLongitude(longitude.toFixed(6));
-    setReportStatus(t.reportLocationReady);
+    setIsResolvingMapsLink(true);
+    setReportStatus('');
+    try {
+      const response = await fetch(SUPABASE_URL + '/functions/v1/resolve-maps-link', {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          Authorization: 'Bearer ' + session.access_token,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ url: link }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || t.invalidMapsLink);
+      const latitude = Number(result.latitude);
+      const longitude = Number(result.longitude);
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+        throw new Error(t.invalidMapsLink);
+      }
+      setReportLatitude(latitude.toFixed(6));
+      setReportLongitude(longitude.toFixed(6));
+      setReportStatus(t.reportLocationReady);
+    } catch (error) {
+      setReportStatus(error instanceof Error ? error.message : t.invalidMapsLink);
+    } finally {
+      setIsResolvingMapsLink(false);
+    }
   };
 
   const captureReportLocation = () => {
@@ -1459,7 +1469,7 @@ function App() {
           <label className="field-label" htmlFor="report-maps-link">{t.googleMapsLink}</label>
           <div className="maps-link-row">
             <input id="report-maps-link" className="sound-select" type="url" value={reportMapsLink} onChange={(event) => setReportMapsLink(event.target.value)} placeholder="https://maps.app.goo.gl/..." />
-            <button type="button" className="location-button" onClick={applyGoogleMapsLocation}>{t.applyMapsLink}</button>
+            <button type="button" className="location-button" onClick={() => void applyGoogleMapsLocation()} disabled={isResolvingMapsLink}>{isResolvingMapsLink ? t.resolvingMapsLink : t.applyMapsLink}</button>
           </div>
           <div className="report-coordinates">
             <input id="report-latitude" className="sound-select" type="number" step="any" value={reportLatitude} onChange={(event) => setReportLatitude(event.target.value)} placeholder={t.latitude} />
