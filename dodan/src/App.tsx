@@ -136,6 +136,7 @@ const translations = {
     volume: 'Volume',
     sound: 'Notification sound',
     report: 'REPORT A DODAN OR HOLE',
+    communityButton: 'COMMUNITY REPORTS',
     start: 'START DRIVING',
     heroTag: "TUNISIAN ROAD SAFETY COMPANION",
     eyebrow: "01 / PERSONALIZE",
@@ -229,6 +230,7 @@ const translations = {
     volume: 'Volume',
     sound: 'Son de notification',
     report: 'SIGNALER UN DODAN OU UN TROU',
+    communityButton: 'SIGNALEMENTS COMMUNAUTAIRES',
     start: 'COMMENCER À CONDUIRE',
     heroTag: "VOTRE COMPAGNON DE SÉCURITÉ ROUTIÈRE",
     eyebrow: "01 / PERSONNALISATION",
@@ -322,6 +324,7 @@ const translations = {
     volume: 'مستوى الصوت',
     sound: 'صوت التنبيه',
     report: 'الإبلاغ عن مطب أو حفرة',
+    communityButton: 'بلاغات المجتمع',
     start: 'ابدأ القيادة',
     heroTag: "رفيقك للسلامة على الطرقات في تونس",
     eyebrow: "01 / التخصيص",
@@ -334,9 +337,6 @@ const translations = {
     audioOnlyMonitoring: "المراقبة مفعّلة. ينبهك دودان بالصوت فقط.",
     waiting: "في انتظار تحديد موقعك...",
     accuracyWarning: "دقة GPS الحالية غير كافية لإطلاق تنبيهات موثوقة. في انتظار تحسن الدقة إلى",
-    secondZone: "منطقة التنبيه الثانية: 50 مترًا!",
-    firstZone: "منطقة التنبيه الأولى: 100 متر!",
-    noZone: "لم تصل إلى أي منطقة تنبيه.",
     testData: "(بلاغات المجتمع)",
     enableSounds: "تفعيل التنبيهات الصوتية التلقائية",
     soundsEnabled: "التنبيهات الصوتية مفعّلة",
@@ -469,6 +469,7 @@ function App() {
     localStorage.setItem('dodan-language', language);
   }, [language]);
   const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isCommunityOpen, setIsCommunityOpen] = useState(false);
   const [reportType, setReportType] = useState<'dodan' | 'hole'>('dodan');
   const [reportLatitude, setReportLatitude] = useState('');
   const [reportLongitude, setReportLongitude] = useState('');
@@ -536,8 +537,7 @@ function App() {
     null
   );
 
-  const firstWarningDistance = 100;
-  const secondWarningDistance = 50;
+  const warningDistance = 50;
   const maximumGpsAccuracy = 30;
 
   const [hazardDistances, setHazardDistances] = useState<
@@ -1097,12 +1097,12 @@ function App() {
     const candidates = activeDistances
       .filter(
         (item): item is { hazard: RoadHazard; distance: number } =>
-          item.distance !== null && item.distance <= firstWarningDistance
+          item.distance !== null && item.distance <= warningDistance
       )
       .sort((a, b) => a.distance - b.distance);
 
     for (const item of candidates) {
-      const warningLevel = item.distance <= secondWarningDistance ? 2 : 1;
+      const warningLevel = 1;
 
       const previousLevel = lastWarningLevelsRef.current[item.hazard.id] || 0;
 
@@ -1121,10 +1121,10 @@ function App() {
     gpsPosition,
   ]);
 
-  // Reset each hazard's warning levels after moving beyond 120 metres.
+  // Re-arm a hazard after moving beyond 70 metres.
   useEffect(() => {
     for (const item of activeDistances) {
-      if (item.distance !== null && item.distance > firstWarningDistance + 20) {
+      if (item.distance !== null && item.distance > warningDistance + 20) {
         lastWarningLevelsRef.current[item.hazard.id] = 0;
       }
     }
@@ -1444,8 +1444,21 @@ function App() {
             <button type="button" className="report-cancel-button" onClick={() => { setIsReportOpen(false); setReportStatus(''); }}>{t.cancelReport}</button>
           </div>
 
+
+        </section>
+      )}
+
+      {isCommunityOpen && (
+        <section className="reporting-section">
+          <div className="reporting-heading">
+            <div>
+              <span className="eyebrow">DODAN / COMMUNITY</span>
+              <h2>{t.savedReports} ({localReports.length})</h2>
+            </div>
+            <button type="button" className="report-close" onClick={() => setIsCommunityOpen(false)} aria-label={t.cancelReport}>×</button>
+          </div>
           <div className="local-reports">
-            <h3>{t.savedReports} ({localReports.length})</h3>
+
             {communityError && <p className="report-status" role="alert">{communityError}</p>}
             {!session ? (
               <p>{t.signInRequired}</p>
@@ -1487,6 +1500,13 @@ function App() {
           onClick={() => { setIsReportOpen(true); setReportStatus(''); }}
         >
           <span>＋</span> {t.report}
+        </button>
+
+        <button
+          className="community-button"
+          onClick={() => setIsCommunityOpen(true)}
+        >
+          {t.communityButton}
         </button>
 
         <button
