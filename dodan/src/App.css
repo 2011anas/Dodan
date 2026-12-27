@@ -1273,3 +1273,9 @@ footer {
 .auth-display-name-label input { width: 100%; border: 1px solid #deded5; border-radius: 9px; padding: 10px; font: inherit; color: #263128; }
 .auth-biometric-hint { font-size: 12px; color: #68715e; background: #f5f7ed; border-radius: 9px; padding: 10px; }
 @media (max-width: 520px) { .topbar { padding-bottom: 14px; } .topbar-controls { gap: 7px; flex-wrap: wrap; } .gps-stats-grid { grid-template-columns: 1fr; } .maps-link-row { grid-template-columns: 1fr; } .actions button { min-height: 48px; } }
+
+
+/* Visually separate live GPS status from sound preferences */
+.gps-active-card { margin-top: 44px; position: relative; border: 1px solid #d8e2a0; border-top: 4px solid #8fa83c; padding: 26px; background: linear-gradient(145deg, #f7fae9 0%, #ffffff 72%); box-shadow: 0 14px 34px rgba(42, 56, 25, .10); }
+.gps-active-card::before { content: ''; position: absolute; left: 24px; right: 24px; top: -18px; height: 1px; background: #e4e8d8; }
+@media (max-width: 520px) { .gps-active-card { margin-top: 34px; padding: 18px; } }
