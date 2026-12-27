@@ -941,8 +941,8 @@ function App() {
     let latitude: number | null = null;
     let longitude: number | null = null;
     const patterns = [
-      /@(-?\d+(?:\\.\d+)?),\s*(-?\d+(?:\\.\d+)?)/,
-      /!3d(-?\d+(?:\\.\d+)?)!4d(-?\d+(?:\\.\d+)?)/,
+      /@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,
+      /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,
     ];
     for (const pattern of patterns) {
       const match = link.match(pattern);
@@ -952,7 +952,7 @@ function App() {
       try {
         const url = new URL(link);
         const query = url.searchParams.get('q') || url.searchParams.get('query') || url.searchParams.get('destination');
-        const match = query?.match(/^\s*(-?\d+(?:\\.\d+)?)\s*,\s*(-?\d+(?:\\.\d+)?)\s*$/);
+        const match = query?.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
         if (match) { latitude = Number(match[1]); longitude = Number(match[2]); }
       } catch { /* Invalid URL is handled below. */ }
     }
