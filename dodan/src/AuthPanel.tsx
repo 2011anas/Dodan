@@ -9,6 +9,8 @@ import {
   registerPasskey,
   signInWithPasskey,
   signInWithOAuth,
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
   type AuthSession,
 } from './supabaseClient';
 
@@ -22,6 +24,10 @@ const labels = {
     getStarted: 'Welcome to Dodan',
     intro: 'Choose how you want to sign in or create your account.',
     name: 'Display name',
+    displayNameSave: 'Save display name',
+    displayNamePlaceholder: 'Your display name',
+    displayNameSaved: 'Display name updated.',
+    faceScanHint: 'Use Face ID or Windows Hello through your passkey when your device supports it.',
     email: 'Email address',
     password: 'Password',
     emailLink: 'Email link',
@@ -60,6 +66,10 @@ const labels = {
     getStarted: 'Bienvenue sur Dodan',
     intro: 'Choisissez comment vous connecter ou créer votre compte.',
     name: 'Nom affiché',
+    displayNameSave: 'Enregistrer le nom',
+    displayNamePlaceholder: 'Votre nom affiché',
+    displayNameSaved: 'Nom affiché mis à jour.',
+    faceScanHint: 'Utilisez Face ID ou Windows Hello avec votre clé d’accès si votre appareil le permet.',
     email: 'Adresse e-mail',
     password: 'Mot de passe',
     emailLink: 'Lien par e-mail',
@@ -98,6 +108,10 @@ const labels = {
     getStarted: 'مرحبًا بك في دودان',
     intro: 'اختر طريقة تسجيل الدخول أو إنشاء حسابك.',
     name: 'الاسم الظاهر',
+    displayNameSave: 'حفظ الاسم الظاهر',
+    displayNamePlaceholder: 'اسمك الظاهر',
+    displayNameSaved: 'تم تحديث الاسم الظاهر.',
+    faceScanHint: 'استخدم Face ID أو Windows Hello عبر مفتاح المرور إذا كان جهازك يدعم ذلك.',
     email: 'البريد الإلكتروني',
     password: 'كلمة المرور',
     emailLink: 'رابط عبر البريد',
@@ -277,6 +291,25 @@ export default function AuthPanel({ language }: { language: Language }) {
     }
   }
 
+  async function handleSaveDisplayName() {
+    if (!session || !displayName.trim()) return;
+    setLoading(true); setError(''); setMessage('');
+    try {
+      const response = await fetch(SUPABASE_URL + '/auth/v1/user', {
+        method: 'PUT',
+        headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: { ...(session.user.user_metadata || {}), display_name: displayName.trim() } }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.msg || result.message || 'Could not update display name.');
+      const updatedSession = { ...session, user: { ...session.user, user_metadata: result.user?.user_metadata || { ...(session.user.user_metadata || {}), display_name: displayName.trim() } } };
+      setSession(updatedSession);
+      localStorage.setItem('dodan-supabase-session', JSON.stringify(updatedSession));
+      window.dispatchEvent(new CustomEvent('dodan-auth-change', { detail: updatedSession }));
+      setMessage(t.displayNameSaved);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not update display name.'); }
+    finally { setLoading(false); }
+  }
   async function handleSignOut() {
     setLoading(true);
     setError('');
@@ -295,7 +328,9 @@ export default function AuthPanel({ language }: { language: Language }) {
     }
   }
 
-  const userName = session?.user.user_metadata?.display_name || session?.user.email;
+  const userMetadata = session?.user.user_metadata as Record<string, unknown> | undefined;
+  const userName = session?.user.user_metadata?.display_name || String(userMetadata?.full_name || userMetadata?.name || session?.user.email || '');
+  useEffect(() => { if (session) setDisplayName(String(session.user.user_metadata?.display_name || userMetadata?.full_name || userMetadata?.name || '')); }, [session?.user.id]);
 
   return (
     <details
@@ -312,6 +347,8 @@ export default function AuthPanel({ language }: { language: Language }) {
             <span className="auth-status">{t.signedIn}</span>
             <strong>{userName}</strong>
             {session.user.email && <small>{session.user.email}</small>}
+            <label className="auth-display-name-label">{t.name}<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={50} placeholder={t.displayNamePlaceholder} /></label>
+            <button type="button" onClick={() => void handleSaveDisplayName()} disabled={loading || !displayName.trim()}>{loading ? '...' : t.displayNameSave}</button>
             <button type="button" onClick={() => void handleRegisterPasskey()} disabled={loading}>
               {loading ? '...' : t.addPasskey}
             </button>
@@ -400,6 +437,7 @@ export default function AuthPanel({ language }: { language: Language }) {
             ) : (
               <div className="auth-passkey">
                 <p>{t.passkeyIntro}</p>
+                <p className="auth-biometric-hint">{t.faceScanHint}</p>
                 <button type="button" onClick={() => void handlePasskeySignIn()} disabled={loading}>
                   {loading ? '...' : t.passkeySignIn}
                 </button>
