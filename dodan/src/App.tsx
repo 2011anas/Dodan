@@ -141,7 +141,16 @@ const translations = {
     heroTag: "TUNISIAN ROAD SAFETY COMPANION",
     eyebrow: "01 / PERSONALIZE",
     gpsTitle: "GPS LOCATION",
-    gpsDescription: "GPS tracking starts automatically when you press START DRIVING. The coordinates below show your live device location.",
+    gpsDescription: "",
+    googleMapsLink: "Google Maps link (optional)",
+    applyMapsLink: "Use link location",
+    invalidMapsLink: "Could not read coordinates from that Google Maps link. Try copying the full place link.",
+    drivingActive: "DODAN IS MONITORING",
+    drivingReady: "GPS monitoring is active. Audio alerts only.",
+    stop: "STOP DRIVING",
+    displayNameSave: "Save display name",
+    displayNameSaved: "Display name updated.",
+    displayNamePlaceholder: "Your display name",
     stopGps: "Stop GPS tracking",
     latitude: "Latitude",
     longitude: "Longitude",
@@ -235,7 +244,16 @@ const translations = {
     heroTag: "VOTRE COMPAGNON DE SÉCURITÉ ROUTIÈRE",
     eyebrow: "01 / PERSONNALISATION",
     gpsTitle: "POSITION GPS",
-    gpsDescription: "Le suivi GPS démarre automatiquement lorsque vous appuyez sur COMMENCER À CONDUIRE. Les coordonnées ci-dessous indiquent votre position en direct.",
+    gpsDescription: "",
+    googleMapsLink: "Lien Google Maps (facultatif)",
+    applyMapsLink: "Utiliser le lieu du lien",
+    invalidMapsLink: "Impossible de lire les coordonnées de ce lien Google Maps. Copiez le lien complet du lieu.",
+    drivingActive: "DODAN SURVEILLE VOTRE POSITION",
+    drivingReady: "Le suivi GPS est actif. Alertes sonores uniquement.",
+    stop: "ARRÊTER",
+    displayNameSave: "Enregistrer le nom",
+    displayNameSaved: "Nom affiché mis à jour.",
+    displayNamePlaceholder: "Votre nom affiché",
     stopGps: "Arrêter le suivi GPS",
     latitude: "Latitude",
     longitude: "Longitude",
@@ -329,7 +347,16 @@ const translations = {
     heroTag: "رفيقك للسلامة على الطرقات في تونس",
     eyebrow: "01 / التخصيص",
     gpsTitle: "الموقع عبر GPS",
-    gpsDescription: "يبدأ تتبّع GPS تلقائيًا عند الضغط على زر ابدأ القيادة. تعرض الإحداثيات أدناه موقع جهازك المباشر.",
+    gpsDescription: "",
+    googleMapsLink: "رابط Google Maps (اختياري)",
+    applyMapsLink: "استخدام موقع الرابط",
+    invalidMapsLink: "تعذّر استخراج الإحداثيات من رابط Google Maps. انسخ رابط المكان كاملًا.",
+    drivingActive: "دودان يراقب موقعك",
+    drivingReady: "تتبّع GPS نشط. التنبيهات صوتية فقط.",
+    stop: "إيقاف القيادة",
+    displayNameSave: "حفظ الاسم الظاهر",
+    displayNameSaved: "تم تحديث الاسم الظاهر.",
+    displayNamePlaceholder: "اسمك الظاهر",
     stopGps: "إيقاف تتبّع GPS",
     latitude: "خط العرض",
     longitude: "خط الطول",
@@ -473,6 +500,7 @@ function App() {
   const [reportType, setReportType] = useState<'dodan' | 'hole'>('dodan');
   const [reportLatitude, setReportLatitude] = useState('');
   const [reportLongitude, setReportLongitude] = useState('');
+  const [reportMapsLink, setReportMapsLink] = useState('');
   const [reportDescription, setReportDescription] = useState('');
   const [reportSeverity, setReportSeverity] = useState(2);
   const [reportPhoto, setReportPhoto] = useState<File | null>(null);
@@ -907,6 +935,36 @@ function App() {
 
   const t = translations[language];
 
+  const applyGoogleMapsLocation = () => {
+    const link = reportMapsLink.trim();
+    if (!link) return;
+    let latitude: number | null = null;
+    let longitude: number | null = null;
+    const patterns = [
+      /@(-?\\d+(?:\\.\\d+)?),\\s*(-?\\d+(?:\\.\\d+)?)/,
+      /!3d(-?\\d+(?:\\.\\d+)?)!4d(-?\\d+(?:\\.\\d+)?)/,
+    ];
+    for (const pattern of patterns) {
+      const match = link.match(pattern);
+      if (match) { latitude = Number(match[1]); longitude = Number(match[2]); break; }
+    }
+    if (latitude === null || longitude === null) {
+      try {
+        const url = new URL(link);
+        const query = url.searchParams.get('q') || url.searchParams.get('query') || url.searchParams.get('destination');
+        const match = query?.match(/^\\s*(-?\\d+(?:\\.\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?)\\s*$/);
+        if (match) { latitude = Number(match[1]); longitude = Number(match[2]); }
+      } catch { /* Invalid URL is handled below. */ }
+    }
+    if (latitude === null || longitude === null || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+      setReportStatus(t.invalidMapsLink);
+      return;
+    }
+    setReportLatitude(latitude.toFixed(6));
+    setReportLongitude(longitude.toFixed(6));
+    setReportStatus(t.reportLocationReady);
+  };
+
   const captureReportLocation = () => {
     if (!navigator.geolocation) {
       setReportStatus(t.reportLocationFailed);
@@ -988,7 +1046,9 @@ function App() {
       });
       setReportDescription('');
       setReportPhoto(null);
-      setReportStatus(t.reportSaved);
+      setReportMapsLink('');
+      setReportStatus('');
+      setIsReportOpen(false);
       await refreshCommunityData();
     } catch (error) {
       setReportStatus(error instanceof Error ? error.message : t.communityActionFailed);
@@ -1133,13 +1193,6 @@ function App() {
   return (
     <main className="app" dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <header className="topbar">
-        <a className="brand" href="#">
-          <span className="brand-icon">D</span>
-          <span>
-            DODAN<span className="brand-dot">.</span>
-          </span>
-        </a>
-
         <div className="topbar-controls">
           <AuthPanel language={language} />
           {session && <span className="reputation-chip">{t.reputation}: {communityProfiles.find((profile) => profile.id === session.user.id)?.reputation ?? 0}</span>}
@@ -1356,43 +1409,24 @@ function App() {
         </div>
       </section>
 
-      <section className="gps-section">
-        <h2>{t.gpsTitle}</h2>
-
-        <p>
-          {t.gpsDescription}
-        </p>
-
-        {isGpsTracking && (
-          <button type="button" onClick={stopGpsTracking}>
-            {t.stopGps}
-          </button>
-        )}
-
-        {isGpsTracking && gpsPosition && (
-          <p>
-            {t.latitude}: {gpsPosition.coords.latitude.toFixed(6)}
-            <br />
-            {t.longitude}: {gpsPosition.coords.longitude.toFixed(6)}
-            <br />
-            {t.accuracy}: {Math.round(gpsPosition.coords.accuracy)} {t.metres}
-          </p>
-        )}
-
-        {isGpsTracking && !gpsPosition && <p>{t.waiting}</p>}
-
-        {isGpsTracking &&
-          gpsPosition &&
-          gpsPosition.coords.accuracy > maximumGpsAccuracy && (
-            <p className="gps-error">
-              {t.accuracyWarning} {maximumGpsAccuracy} {t.metres}.
-            </p>
-          )}
-
-        {gpsError && <p className="gps-error">{gpsError}</p>}
-
-        {isGpsTracking && <p>{t.audioOnlyMonitoring}</p>}
-      </section>
+      {isGpsTracking && (
+        <section className="gps-section gps-active-card" aria-live="polite">
+          <div className="gps-active-heading">
+            <span className="gps-live-dot" />
+            <h2>{t.drivingActive}</h2>
+          </div>
+          <p>{t.drivingReady}</p>
+          {gpsPosition ? (
+            <div className="gps-stats-grid">
+              <div><small>{t.latitude}</small><strong>{gpsPosition.coords.latitude.toFixed(5)}</strong></div>
+              <div><small>{t.longitude}</small><strong>{gpsPosition.coords.longitude.toFixed(5)}</strong></div>
+              <div><small>{t.accuracy}</small><strong>±{Math.round(gpsPosition.coords.accuracy)} {t.metres}</strong></div>
+            </div>
+          ) : <p>{t.waiting}</p>}
+          {gpsPosition && gpsPosition.coords.accuracy > maximumGpsAccuracy && <p className="gps-error">{t.accuracyWarning} {maximumGpsAccuracy} {t.metres}.</p>}
+          {gpsError && <p className="gps-error">{gpsError}</p>}
+        </section>
+      )}
 
 
 
@@ -1422,6 +1456,11 @@ function App() {
 
           <label className="field-label" htmlFor="report-latitude">{t.reportLocation}</label>
           <button type="button" className="location-button" onClick={captureReportLocation}>{t.useCurrentLocation}</button>
+          <label className="field-label" htmlFor="report-maps-link">{t.googleMapsLink}</label>
+          <div className="maps-link-row">
+            <input id="report-maps-link" className="sound-select" type="url" value={reportMapsLink} onChange={(event) => setReportMapsLink(event.target.value)} placeholder="https://maps.app.goo.gl/..." />
+            <button type="button" className="location-button" onClick={applyGoogleMapsLocation}>{t.applyMapsLink}</button>
+          </div>
           <div className="report-coordinates">
             <input id="report-latitude" className="sound-select" type="number" step="any" value={reportLatitude} onChange={(event) => setReportLatitude(event.target.value)} placeholder={t.latitude} />
             <input aria-label={t.longitude} className="sound-select" type="number" step="any" value={reportLongitude} onChange={(event) => setReportLongitude(event.target.value)} placeholder={t.longitude} />
@@ -1504,20 +1543,26 @@ function App() {
 
         <button
           className="community-button"
-          onClick={() => setIsCommunityOpen(true)}
+          aria-expanded={isCommunityOpen}
+          onClick={() => setIsCommunityOpen((open) => !open)}
         >
           {t.communityButton}
         </button>
 
         <button
-          className="start-button"
+          className={isGpsTracking ? "start-button stop-driving-button" : "start-button"}
           onClick={() => {
-            if (!isGpsTracking) startGpsTracking();
-            setWarningAudioUnlocked(true);
-            lastWarningLevelsRef.current = {};
+            if (isGpsTracking) {
+              stopGpsTracking();
+              setWarningAudioUnlocked(false);
+            } else {
+              startGpsTracking();
+              setWarningAudioUnlocked(true);
+              lastWarningLevelsRef.current = {};
+            }
           }}
         >
-          <img className="monitoring-icon" src={previewIcon} alt="" aria-hidden="true" /> {t.start}
+          <img className="monitoring-icon" src={previewIcon} alt="" aria-hidden="true" /> {isGpsTracking ? t.stop : t.start}
         </button>
       </section>
 
