@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import roadIcon from './assets/icons/road.png';
-import correctedDodanIcon from './assets/icons/corrected dodan sign.png';
+import dodanSignIcon from './assets/icons/dodan-sign.png';
+import holeSignIcon from './assets/icons/hole-sign.png';
 import previewIcon from './assets/icons/preview.png';
 import AuthPanel from './AuthPanel';
 import { getCurrentSession, type AuthSession } from './supabaseClient';
@@ -422,11 +423,11 @@ type CustomSound = {
   url: string;
 };
 
-function HazardIcon() {
+function HazardIcon({ type }: { type: 'dodan' | 'hole' }) {
   return (
     <img
       className="hazard-drawing"
-      src={correctedDodanIcon}
+      src={type === 'dodan' ? dodanSignIcon : holeSignIcon}
       alt=""
       aria-hidden="true"
     />
@@ -1182,7 +1183,7 @@ function App() {
               <div className="card-top">
                 <span className="card-number">0{index + 1}</span>
                 <span className={`sign sign-${hazard.id}`}>
-                  <HazardIcon />
+                  <HazardIcon type={hazard.id} />
                 </span>
               </div>
 
