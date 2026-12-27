@@ -423,7 +423,7 @@ type CustomSound = {
   url: string;
 };
 
-function HazardIcon({ type }: { type: 'dodan' | 'hole' }) {
+function HazardIcon({ type }: { type: string }) {
   return (
     <img
       className="hazard-drawing"
