@@ -108,8 +108,25 @@ export async function createHazard(input: {
   return (rows as CommunityHazard[])[0];
 }
 
+async function processHazardPhotoCleanup() {
+  try {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/cleanup-hazard-photos`, {
+      method: 'POST',
+      headers: sessionHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({}),
+    });
+    if (!response.ok) {
+      const result = await response.json().catch(() => null);
+      console.warn('Photo cleanup will be retried later:', result?.message || response.status);
+    }
+  } catch (error) {
+    // The database queue keeps failed cleanup work for the next community action.
+    console.warn('Photo cleanup is temporarily unavailable:', error);
+  }
+}
+
 export async function castHazardVote(hazardId: string, userId: string, vote: 'exists' | 'gone') {
-  return dataRequest('hazard_votes?on_conflict=hazard_id,voter_id', {
+  const result = await dataRequest('hazard_votes?on_conflict=hazard_id,voter_id', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -117,6 +134,8 @@ export async function castHazardVote(hazardId: string, userId: string, vote: 'ex
     },
     body: JSON.stringify({ hazard_id: hazardId, voter_id: userId, vote }),
   });
+  await processHazardPhotoCleanup();
+  return result;
 }
 
 export async function deleteOwnHazard(hazardId: string, userId: string) {
@@ -124,4 +143,5 @@ export async function deleteOwnHazard(hazardId: string, userId: string) {
     method: 'DELETE',
     headers: { Prefer: 'return=minimal' },
   });
+  await processHazardPhotoCleanup();
 }
