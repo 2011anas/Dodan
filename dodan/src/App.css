@@ -1279,3 +1279,13 @@ footer {
 .gps-active-card { margin-top: 44px; position: relative; border: 1px solid #d8e2a0; border-top: 4px solid #8fa83c; padding: 26px; background: linear-gradient(145deg, #f7fae9 0%, #ffffff 72%); box-shadow: 0 14px 34px rgba(42, 56, 25, .10); }
 .gps-active-card::before { content: ''; position: absolute; left: 24px; right: 24px; top: -18px; height: 1px; background: #e4e8d8; }
 @media (max-width: 520px) { .gps-active-card { margin-top: 34px; padding: 18px; } }
+
+footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+footer a:hover {
+  color: #343a35;
+}
