@@ -4,6 +4,7 @@ export const SUPABASE_URL = 'https://dnwglysbteltnvrlillx.supabase.co';
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_IE6n8MeiNnAeXZAHMFdmpg_ka0_Hyy0';
 
 const SESSION_STORAGE_KEY = 'dodan-supabase-session';
+let refreshInFlight: Promise<AuthSession | null> | null = null;
 
 const passkeyClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
@@ -76,6 +77,67 @@ function saveSession(session: AuthSession | null) {
     localStorage.removeItem(SESSION_STORAGE_KEY);
   }
   window.dispatchEvent(new CustomEvent('dodan-auth-change', { detail: session }));
+}
+
+export async function refreshStoredSession(): Promise<AuthSession | null> {
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = (async () => {
+    const session = getCurrentSession();
+    if (!session?.refresh_token) return null;
+
+    // Another tab may already have rotated the refresh token.
+    const latest = getCurrentSession();
+    if (!latest) return null;
+    if (latest.refresh_token !== session.refresh_token) return latest;
+    if (latest.expires_at > Math.floor(Date.now() / 1000) + 300) return latest;
+
+    try {
+      const result = await authRequest('token?grant_type=refresh_token', {
+        refresh_token: latest.refresh_token,
+      });
+      const refreshed = toSession(result);
+      if (!refreshed) throw new Error('Supabase did not return a refreshed session.');
+      saveSession(refreshed);
+      return refreshed;
+    } catch (error) {
+      const current = getCurrentSession();
+      if (current && current.refresh_token !== latest.refresh_token) return current;
+
+      // Keep a still-valid session during temporary network failures and retry later.
+      if (latest.expires_at <= Math.floor(Date.now() / 1000)) {
+        saveSession(null);
+        return null;
+      }
+      console.warn('Dodan could not refresh the session yet:', error);
+      return latest;
+    }
+  })().finally(() => {
+    refreshInFlight = null;
+  });
+
+  return refreshInFlight;
+}
+
+export function startSessionAutoRefresh(): () => void {
+  const check = () => {
+    if (document.visibilityState === 'hidden') return;
+    const session = getCurrentSession();
+    if (session && session.expires_at <= Math.floor(Date.now() / 1000) + 300) {
+      void refreshStoredSession();
+    }
+  };
+
+  const interval = window.setInterval(check, 30_000);
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('online', check);
+  check();
+
+  return () => {
+    window.clearInterval(interval);
+    document.removeEventListener('visibilitychange', check);
+    window.removeEventListener('online', check);
+  };
 }
 
 export function getCurrentSession(): AuthSession | null {
