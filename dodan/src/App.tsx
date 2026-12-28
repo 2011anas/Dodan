@@ -188,6 +188,7 @@ const translations = {
     high: "High",
     optionalPhoto: "Photo (optional)",
     choosePhoto: "Choose a photo",
+    removePhoto: "Remove photo",
     reportPhotoAlt: "Reported hazard",
     reportedBy: "Reported by",
     communityMember: "Community member",
@@ -293,6 +294,7 @@ const translations = {
     high: "Élevée",
     optionalPhoto: "Photo (facultative)",
     choosePhoto: "Choisir une photo",
+    removePhoto: "Supprimer la photo",
     reportPhotoAlt: "Danger signalé",
     reportedBy: "Signalé par",
     communityMember: "Membre de la communauté",
@@ -398,6 +400,7 @@ const translations = {
     high: "مرتفعة",
     optionalPhoto: "صورة (اختيارية)",
     choosePhoto: "اختر صورة",
+    removePhoto: "إزالة الصورة",
     reportPhotoAlt: "الخطر المُبلّغ عنه",
     reportedBy: "أبلغ عنه",
     communityMember: "عضو المجتمع",
@@ -511,6 +514,19 @@ function App() {
   const [reportDescription, setReportDescription] = useState('');
   const [reportSeverity, setReportSeverity] = useState(2);
   const [reportPhoto, setReportPhoto] = useState<File | null>(null);
+  const [reportPhotoPreviewUrl, setReportPhotoPreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!reportPhoto) {
+      setReportPhotoPreviewUrl(null);
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(reportPhoto);
+    setReportPhotoPreviewUrl(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [reportPhoto]);
+
   const [reportStatus, setReportStatus] = useState('');
   const [communityError, setCommunityError] = useState('');
   const [session, setSession] = useState<AuthSession | null>(() => getCurrentSession());
@@ -1488,12 +1504,24 @@ function App() {
             <span>{t.choosePhoto}</span>
             <input id="report-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setReportPhoto(event.target.files?.[0] || null)} />
           </label>
-          {reportPhoto && <small className="photo-selected-name">{reportPhoto.name}</small>}
+          {reportPhotoPreviewUrl && (
+            <div className="report-photo-selection">
+              <img className="report-photo-selection-image" src={reportPhotoPreviewUrl} alt={t.reportPhotoAlt} />
+              <div className="report-photo-selection-details">
+                <small className="photo-selected-name">{reportPhoto?.name}</small>
+                <button type="button" className="report-photo-remove-button" onClick={() => {
+                  setReportPhoto(null);
+                  const input = document.getElementById('report-photo') as HTMLInputElement | null;
+                  if (input) input.value = '';
+                }}>{t.removePhoto}</button>
+              </div>
+            </div>
+          )}
 
           {reportStatus && <p className="report-status" role="status">{reportStatus}</p>}
           <div className="report-form-actions">
             <button type="button" className="report-save-button" onClick={() => void saveLocalReport()} disabled={!session}>{t.submitReport}</button>
-            <button type="button" className="report-cancel-button" onClick={() => { setIsReportOpen(false); setReportStatus(''); }}>{t.cancelReport}</button>
+            <button type="button" className="report-cancel-button" onClick={() => { setIsReportOpen(false); setReportStatus(''); setReportPhoto(null); }}>{t.cancelReport}</button>
           </div>
 
 
