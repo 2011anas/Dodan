@@ -226,6 +226,7 @@ const translations = {
     recordFailed: "Could not start recording. Please allow microphone access and try again.",
     soundDeleteFailed: "Could not delete this sound. Please try again.",
     footer: 'Drive safely. Let Dodan handle the alerts.',
+    privacy: 'Privacy policy',
     names: ['Dodan', 'Hole'],
     sounds: {
       donkey: 'Donkey',
@@ -330,6 +331,7 @@ const translations = {
     recordFailed: "Impossible de démarrer l'enregistrement. Autorisez l'accès au microphone puis réessayez.",
     soundDeleteFailed: "Impossible de supprimer ce son. Veuillez réessayer.",
     footer: 'Conduisez prudemment. Dodan se charge du reste.',
+    privacy: 'Politique de confidentialité',
     names: ['Dodan', 'Trou'],
     sounds: {
       donkey: 'Âne',
@@ -434,6 +436,7 @@ const translations = {
     recordFailed: "تعذّر بدء التسجيل. اسمح باستخدام الميكروفون ثم حاول مجددًا.",
     soundDeleteFailed: "تعذّر حذف هذا الصوت. حاول مجددًا.",
     footer: 'قد بأمان، ودع دودان يتولى التنبيهات.',
+    privacy: 'سياسة الخصوصية',
     names: ['دودان', 'حفرة'],
     sounds: {
       donkey: 'نهيق الحمار',
@@ -1578,6 +1581,7 @@ function App() {
 
       <footer>
         {t.footer}
+        <a href={`${import.meta.env.BASE_URL}privacy.html`}>{t.privacy}</a>
         <span>© DODAN 2026</span>
       </footer>
     </main>
