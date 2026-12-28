@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import {
   restoreSession,
   getCurrentSession,
+  startSessionAutoRefresh,
   sendEmailMagicLink,
   signIn,
   signUp,
@@ -162,6 +163,7 @@ export default function AuthPanel({ language }: { language: Language }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    const stopAutoRefresh = startSessionAutoRefresh();
     let active = true;
     void restoreSession().then((saved) => {
       if (active) {
@@ -187,10 +189,19 @@ export default function AuthPanel({ language }: { language: Language }) {
       }
     }
 
+    const handleAuthChange = (event: Event) => {
+      const updatedSession = (event as CustomEvent<AuthSession | null>).detail;
+      setSession(updatedSession);
+      setAuthReady(true);
+    };
+
     window.addEventListener('storage', handleSessionStorage);
+    window.addEventListener('dodan-auth-change', handleAuthChange);
     return () => {
       active = false;
+      stopAutoRefresh();
       window.removeEventListener('storage', handleSessionStorage);
+      window.removeEventListener('dodan-auth-change', handleAuthChange);
     };
   }, []);
 
