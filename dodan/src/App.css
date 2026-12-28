@@ -1289,3 +1289,51 @@ footer a {
 footer a:hover {
   color: #343a35;
 }
+
+.report-photo-selection {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid #e0e5d1;
+  border-radius: 12px;
+  background: #fbfcf6;
+}
+.report-photo-selection-image {
+  display: block;
+  width: 112px;
+  height: 88px;
+  flex: 0 0 112px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #ecefe5;
+}
+.report-photo-selection-details {
+  min-width: 0;
+  flex: 1;
+}
+.report-photo-selection-details .photo-selected-name {
+  margin-top: 0;
+}
+.report-photo-remove-button {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1px solid #d7b9b5;
+  border-radius: 8px;
+  background: #fff8f7;
+  color: #8b3931;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.report-photo-remove-button:hover {
+  background: #fbecea;
+}
+@media (max-width: 420px) {
+  .report-photo-selection-image {
+    width: 88px;
+    height: 76px;
+    flex-basis: 88px;
+  }
+}
