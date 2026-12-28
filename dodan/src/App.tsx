@@ -142,7 +142,7 @@ const translations = {
     eyebrow: "01 / PERSONALIZE",
     gpsTitle: "GPS LOCATION",
     gpsDescription: "",
-    googleMapsLink: "Google Maps link (optional)",
+    googleMapsLink: "Google Maps link or coordinates (optional)",
     applyMapsLink: "Use link location",
     resolvingMapsLink: "Resolving link...",
     invalidMapsLink: "Could not read coordinates from that Google Maps link. Try copying the full place link.",
@@ -246,7 +246,7 @@ const translations = {
     eyebrow: "01 / PERSONNALISATION",
     gpsTitle: "POSITION GPS",
     gpsDescription: "",
-    googleMapsLink: "Lien Google Maps (facultatif)",
+    googleMapsLink: "Lien Google Maps ou coordonnées (facultatif)",
     applyMapsLink: "Utiliser le lieu du lien",
     resolvingMapsLink: "Résolution du lien...",
     invalidMapsLink: "Impossible de lire les coordonnées de ce lien Google Maps. Copiez le lien complet du lieu.",
@@ -350,7 +350,7 @@ const translations = {
     eyebrow: "01 / التخصيص",
     gpsTitle: "الموقع عبر GPS",
     gpsDescription: "",
-    googleMapsLink: "رابط Google Maps (اختياري)",
+    googleMapsLink: "رابط Google Maps أو الإحداثيات (اختياري)",
     applyMapsLink: "استخدام موقع الرابط",
     resolvingMapsLink: "جارٍ تحديد الموقع...",
     invalidMapsLink: "تعذّر استخراج الإحداثيات من رابط Google Maps. انسخ رابط المكان كاملًا.",
@@ -1468,7 +1468,7 @@ function App() {
           <button type="button" className="location-button" onClick={captureReportLocation}>{t.useCurrentLocation}</button>
           <label className="field-label" htmlFor="report-maps-link">{t.googleMapsLink}</label>
           <div className="maps-link-row">
-            <input id="report-maps-link" className="sound-select" type="url" value={reportMapsLink} onChange={(event) => setReportMapsLink(event.target.value)} placeholder="https://maps.app.goo.gl/..." />
+            <input id="report-maps-link" className="sound-select" type="text" value={reportMapsLink} onChange={(event) => setReportMapsLink(event.target.value)} placeholder="Google Maps link or: 34.80645, 10.76201" />
             <button type="button" className="location-button" onClick={() => void applyGoogleMapsLocation()} disabled={isResolvingMapsLink}>{isResolvingMapsLink ? t.resolvingMapsLink : t.applyMapsLink}</button>
           </div>
           <div className="report-coordinates">
