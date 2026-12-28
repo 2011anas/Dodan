@@ -126,22 +126,30 @@ async function processHazardPhotoCleanup() {
 }
 
 export async function castHazardVote(hazardId: string, userId: string, vote: 'exists' | 'gone') {
-  const result = await dataRequest('hazard_votes?on_conflict=hazard_id,voter_id', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Prefer: 'resolution=merge-duplicates,return=representation',
-    },
-    body: JSON.stringify({ hazard_id: hazardId, voter_id: userId, vote }),
-  });
-  await processHazardPhotoCleanup();
+  let result: unknown;
+  try {
+    result = await dataRequest('hazard_votes?on_conflict=hazard_id,voter_id', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=representation',
+      },
+      body: JSON.stringify({ hazard_id: hazardId, voter_id: userId, vote }),
+    });
+  } finally {
+    // Also drain the queue if the hazard was removed by a trigger during this vote.
+    await processHazardPhotoCleanup();
+  }
   return result;
 }
 
 export async function deleteOwnHazard(hazardId: string, userId: string) {
-  await dataRequest(`hazards?id=eq.${encodeURIComponent(hazardId)}&reporter_id=eq.${encodeURIComponent(userId)}`, {
-    method: 'DELETE',
-    headers: { Prefer: 'return=minimal' },
-  });
-  await processHazardPhotoCleanup();
+  try {
+    await dataRequest(`hazards?id=eq.${encodeURIComponent(hazardId)}&reporter_id=eq.${encodeURIComponent(userId)}`, {
+      method: 'DELETE',
+      headers: { Prefer: 'return=minimal' },
+    });
+  } finally {
+    await processHazardPhotoCleanup();
+  }
 }
