@@ -378,15 +378,5 @@ export async function restoreSession(): Promise<AuthSession | null> {
     return null;
   }
 
-  try {
-    const result = await authRequest('token?grant_type=refresh_token', {
-      refresh_token: session.refresh_token,
-    });
-    const refreshed = toSession(result);
-    saveSession(refreshed);
-    return refreshed;
-  } catch {
-    saveSession(null);
-    return null;
-  }
+  return refreshStoredSession();
 }
